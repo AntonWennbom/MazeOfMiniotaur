@@ -14,11 +14,7 @@ while (true)
     switch (key.Key)
     {
         case ConsoleKey.D1:
-            Console.Clear();
-            Console.WriteLine(UiComponetns.StartNewGameScreen);
-            var heroName = Console.ReadLine();
-            // Game game = new Game(heroName);
-            // game.Start();
+            HandleNewGame();
             break;
 
         case ConsoleKey.D2:
@@ -35,7 +31,19 @@ while (true)
         default:
             break;
     }
+}
 
+static void HandleNewGame()
+{
+    Console.Clear();
+    Console.WriteLine(UiComponetns.StartNewGameScreen);
+    var heroName = Console.ReadLine();
+    if (String.IsNullOrEmpty(heroName) )
+        heroName = "Theseus";
+    Game game = new Game(heroName);
+    Console.Clear();
+    LevelGenerator.GenerateLevel();
+    game.Start();
 }
 
 static void ShowCreditsScreen()

@@ -33,16 +33,16 @@ while (true)
     }
 }
 
-static void HandleNewGame()
+void HandleNewGame()
 {
     Console.Clear();
     Console.WriteLine(UiComponetns.StartNewGameScreen);
     var heroName = Console.ReadLine();
     if (String.IsNullOrEmpty(heroName) )
-        heroName = "Theseus";
-    Game game = new Game(heroName);
+        heroName = "Theseus";   
+    var level = new LevelGenerator().GenerateLevel(30, 20);
+    Game game = new Game(heroName, level);
     Console.Clear();
-    LevelGenerator.GenerateLevel();
     game.Start();
 }
 

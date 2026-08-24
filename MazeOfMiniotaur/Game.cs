@@ -1,19 +1,24 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace MazeOfMiniotaur
+﻿namespace MazeOfMiniotaur
 {
     internal class Game
     {
-        string heroName;
-
-        public Game(string heroName)
+        public Game(string heroName, Level level)
         {
             this.heroName = heroName;
+            currentLevel = level;
+            revealed = new bool[level.Width, level.Height];
         }
+
+        private int playerX = 1;
+        private int playerY = 1;
+        private bool[,] revealed;
+
+        string heroName;
+        Level currentLevel;
+  
         public void Start()
         {
+            RevealAroundPlayer();
             Explore();
 
         }
@@ -28,31 +33,32 @@ namespace MazeOfMiniotaur
             }
         }
 
-        static void Render()
+        void Render()
         {
             Console.SetCursorPosition(0, 1);
 
-            for (int y = 0; y < LevelGenerator.Height; y++)
+            for (int y = 0; y < currentLevel.Height; y++)
             {
-                for (int x = 0; x < LevelGenerator.Width; x++)
+                for (int x = 0; x < currentLevel.Width; x++)
                 {
-                    if (x == LevelGenerator.playerX && y == LevelGenerator.playerY)
+                    if (x == playerX && y == playerY)
                     {
                         Console.ForegroundColor = ConsoleColor.Green;
                         Console.Write("@");
                     }
-                    else if (!LevelGenerator.revealed[x, y])
+                    else if (!revealed[x, y])
                     {
                         Console.ForegroundColor = ConsoleColor.DarkGray;
                         Console.Write("?");
                     }
-                    else if (LevelGenerator.walls[x, y])
+                    else if (currentLevel.walls[x, y])
                     {
                         Console.ForegroundColor = ConsoleColor.Gray;
                         Console.Write("#");
                     }
                     else
                     {
+                        Console.ForegroundColor = ConsoleColor.White;
                         Console.Write(".");
                     }
                 }
@@ -61,12 +67,12 @@ namespace MazeOfMiniotaur
             Console.ResetColor();
         }
 
-        static void HandleInput()
+        void HandleInput()
         {
             ConsoleKeyInfo keyInfo = Console.ReadKey(true);
 
-            int newX = LevelGenerator.playerX;
-            int newY = LevelGenerator.playerY;
+            int newX = playerX;
+            int newY = playerY;
 
             switch (keyInfo.Key)
             {
@@ -77,11 +83,27 @@ namespace MazeOfMiniotaur
             }
 
             // Kollisionshantering: Gå bara om nästa ruta INTE är en vägg
-            if (!LevelGenerator.walls[newX, newY])
+            if (!currentLevel.walls[newX, newY])
             {
-                LevelGenerator.playerX = newX;
-                LevelGenerator.playerY = newY;
-                LevelGenerator.RevealAroundPlayer();
+                playerX = newX;
+                playerY = newY;
+                RevealAroundPlayer();
+            }
+        }
+
+        private void RevealAroundPlayer()
+        {
+            // Lås upp kartan i en liten radie runt spelaren
+            int radius = 1;
+            for (int y = playerY - radius; y <= playerY + radius; y++)
+            {
+                for (int x = playerX - radius; x <= playerX + radius; x++)
+                {
+                    if (x >= 0 && x < currentLevel.Width && y >= 0 && y < currentLevel.Height)
+                    {
+                        revealed[x, y] = true;
+                    }
+                }
             }
         }
     }

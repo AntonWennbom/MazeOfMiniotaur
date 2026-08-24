@@ -15,22 +15,30 @@
 
         string heroName;
         Level currentLevel;
-  
+
+        bool levelFinished = false;
+
         public void Start()
         {
+            SetStartPosition((int)currentLevel.PlayerStartPosition.X, (int)currentLevel.PlayerStartPosition.Y);
             RevealAroundPlayer();
             Explore();
-
         }
 
         void Explore()
         {
-            Console.WriteLine($"Welcome to the Maze of the Minotaur, {heroName}!");
-            while (true)
+            Console.WriteLine($"Welcome to the Maze of the Minotaur, {heroName}! - - - {currentLevel.LevelName}");
+            while (!levelFinished)
             {
                 Render();
                 HandleInput();
             }
+        }
+
+        private void SetStartPosition(int x, int y)
+        {
+            playerX = x;
+            playerY = y;
         }
 
         void Render()
@@ -55,6 +63,21 @@
                     {
                         Console.ForegroundColor = ConsoleColor.Gray;
                         Console.Write("#");
+                    }
+                    else if (currentLevel.enemies[x, y])
+                    {
+                        Console.ForegroundColor = ConsoleColor.Red;
+                        Console.Write("M");
+                    }
+                    else if (currentLevel.chests[x, y])
+                    {
+                        Console.ForegroundColor = ConsoleColor.Yellow;
+                        Console.Write("C");
+                    }
+                    else if (currentLevel.stairs[x, y])
+                    {
+                        Console.ForegroundColor = ConsoleColor.Cyan;
+                        Console.Write("T");
                     }
                     else
                     {
@@ -82,13 +105,22 @@
                 case ConsoleKey.RightArrow: newX++; break;
             }
 
+            if(currentLevel.stairs[newX, newY])
+            {
+                Console.Clear();
+                Console.WriteLine("You found the stairs to the next level!");
+                Console.ReadKey();
+                levelFinished = true;
+                return;
+            }
+
             // Kollisionshantering: Gå bara om nästa ruta INTE är en vägg
             if (!currentLevel.walls[newX, newY])
             {
                 playerX = newX;
                 playerY = newY;
                 RevealAroundPlayer();
-            }
+            }      
         }
 
         private void RevealAroundPlayer()

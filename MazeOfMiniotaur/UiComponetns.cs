@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace MazeOfMiniotaur
+﻿namespace MazeOfMiniotaur
 {
     public static class UiComponetns
     {
@@ -22,13 +18,12 @@ namespace MazeOfMiniotaur
         public const string MainMenuOptionsScreen = 
             @"Select an option: 
  1. Start Game
- 2. Load Game
- 3. Credits
- 4. Exit";
+ 2. Credits
+ 3. Exit";
 
         public const string StartNewGameScreen = @"Enter your hero's name: ";
 
-        public const string CreditsScreen = @"Credits: (C) Bampbomp 2026
+        public const string CreditsScreen = @"Credits: The Maze of the Minotaur © Bampbomp 2026
 
  Press any key to continue...";
 

@@ -1,6 +1,5 @@
 ﻿using MazeOfMiniotaur.LevelData;
 using MazeOfMiniotaur.Models;
-using System.Collections;
 
 namespace MazeOfMiniotaur
 {
@@ -19,8 +18,6 @@ namespace MazeOfMiniotaur
         private int playerY = 1;
         private bool[,] revealed;
 
-        private bool isdead = false;
-
         string heroName;
         Level currentLevel;
         Player player;
@@ -38,14 +35,10 @@ namespace MazeOfMiniotaur
 
         void Explore()
         {
-            //Console.WriteLine($"Welcome to the Maze of the Minotaur, {heroName}! - - - {currentLevel.LevelName}");
             while (!levelFinished)
             {
-                if (isdead)
+                if (player.IsDead)
                 {
-                    Console.Clear();
-                    Console.WriteLine("You have died! Game Over.");
-                    Console.ReadKey();
                     break;
                 }
                 Render();
@@ -139,6 +132,11 @@ namespace MazeOfMiniotaur
                 return;
             }
 
+            if (currentLevel.chests[newX, newY])
+            {
+                HandleChest(newX, newY);
+            }
+
             if (currentLevel.enemies[newX, newY])
             {
                 HandleCombat(newX, newY);
@@ -153,6 +151,32 @@ namespace MazeOfMiniotaur
             }
         }
 
+        private void HandleChest(int newX, int newY)
+        {
+            Console.Clear();
+            var weaponData = new Weapon(new WeaponData());
+            var list = weaponData.WeaponList;
+            int nextId = player.Weapon.Data.Id + 1;
+
+            if (nextId < list.Count)
+            {
+                Weapon item = list[nextId];
+                player.Weapon = item;
+                Console.WriteLine("You found a chest!");
+                Console.WriteLine($"Inside was a {player.Weapon.Data.Name}");
+            }
+            else
+            {
+                var xp = Random.Shared.Next(2, 11);
+                player.GainXp(xp);
+                Console.WriteLine("You found a chest!");
+                Console.WriteLine($"Inside was a {xp} XP");
+            }
+            currentLevel.chests[newX, newY] = false;
+            Console.ReadKey();
+            Console.Clear();
+        }
+
         private void HandleCombat(int newX, int newY)
         {
             Console.Clear();
@@ -165,7 +189,7 @@ namespace MazeOfMiniotaur
                 var damage = player.AttackEnemy(enemy);
                 UpdateBattleUI(enemy);
                 Console.ForegroundColor = ConsoleColor.Green;
-                Console.WriteLine($"You attacked the {enemy.Data.Name} for {damage - enemy.Defense} damage!");
+                Console.WriteLine($"You attacked the {enemy.Data.Name} for {Math.Max(damage - enemy.Defense, 0)} damage!");
                 Console.ResetColor();
                 Console.ReadKey();
                 if (enemy.CurrentHP <= 0)
@@ -183,13 +207,14 @@ namespace MazeOfMiniotaur
                 var enemyDamage = enemy.AttackPlayer(player);
                 UpdateBattleUI(enemy);
                 Console.ForegroundColor = ConsoleColor.Red;
-                Console.WriteLine($"The {enemy.Data.Name} attacked you for {enemyDamage - player.Defense} damage!");
+                Console.WriteLine($"The {enemy.Data.Name} attacked you for {Math.Max(enemyDamage - player.Defense, 0)} damage!");
                 Console.ResetColor();
                 Console.ReadKey();
 
                 if (player.CurrentHp <= 0)
                 {
                     Console.WriteLine($"You were defeated by the {enemy.Data.Name}!");
+                    player.IsDead = true;
                     Console.ReadKey();
                     Console.Clear();
                     break;

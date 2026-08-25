@@ -31,7 +31,7 @@ namespace MazeOfMiniotaur
 
         public const string ExitGameScreen = @"Exiting the game...";
 
-        public const string GameCompleted = @"Congratulations! You have completed the game!";
+        public const string GameCompleted = @"The Minotaur has been defeated, the kingdom can now live in peace!";
         public static string PlayerUi(Player player)
         {
             return $@"

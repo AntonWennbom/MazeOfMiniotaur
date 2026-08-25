@@ -39,6 +39,13 @@ void HandleGame()
     HandleNewGame();
     while (true)
     {
+        if (player.IsDead)
+        {
+            Console.Clear();
+            Console.WriteLine("You have died! The Minotaur will continue to plague the Labyrinth. Game Over.");
+            Console.ReadKey();
+            break;
+        }
         levelIndex++;
         if (levelIndex < 0 || levelIndex >= new Levels().LevelSettingsList.Count)
         {

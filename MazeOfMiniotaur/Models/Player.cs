@@ -24,13 +24,13 @@ namespace MazeOfMiniotaur.Models
         public int MaxHp { get; set; } = 50;
         public int Attack { get; set; } = 2;
         public int Defense { get; set; } = 1;
+        public bool IsDead { get; set; } = false;
         public Weapon Weapon
         {
-            get
-            {
-                return new Weapon(new WeaponData()).WeaponList[0];
-            }
+            get => _weapon ?? new Weapon(new WeaponData()).WeaponList[0];
+            set => _weapon = value;
         }
+        private Weapon? _weapon;
 
         public void LevelUp()
         {
@@ -54,7 +54,7 @@ namespace MazeOfMiniotaur.Models
         public void GainXp(int xp)
         {
             Xp += xp;
-            if (Xp >= Level * 10)
+            if (Xp >= Level * 20)
             {
                 LevelUp();
                 Xp = 0;

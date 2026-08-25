@@ -1,10 +1,15 @@
 ﻿namespace MazeOfMiniotaur
 {
-    internal class Die
+    public class Die
     {
-        public static int RollDie(DieType dieType)
+        public Die(DieType type)
         {
-            switch (dieType)
+            Type = type;
+        }
+        public DieType Type { get; set; }
+        public int Roll()
+        {
+            switch (Type)
             {
                 case DieType.D4:
                     return Random.Shared.Next(1, 5);

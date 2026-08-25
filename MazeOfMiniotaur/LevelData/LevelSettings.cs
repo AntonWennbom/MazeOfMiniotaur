@@ -1,6 +1,6 @@
 ﻿using System.Numerics;
 
-namespace MazeOfMiniotaur
+namespace MazeOfMiniotaur.LevelData
 {
     public class LevelSettings
     {

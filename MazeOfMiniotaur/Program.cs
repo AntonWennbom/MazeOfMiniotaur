@@ -1,6 +1,9 @@
 ﻿using MazeOfMiniotaur;
+using MazeOfMiniotaur.LevelData;
+using MazeOfMiniotaur.Models;
 
 string heroName = "";
+Player player = null;
 
 while (true)
 {
@@ -40,7 +43,7 @@ void HandleGame()
         if (levelIndex < 0 || levelIndex >= new Levels().LevelSettingsList.Count)
         {
             Console.Clear();
-            Console.WriteLine("Congratulations! You have completed the game!");
+            Console.WriteLine(UiComponetns.GameCompleted);
             Console.ReadKey();
             break;
         }
@@ -59,8 +62,9 @@ void HandleNewGame()
     heroName = Console.ReadLine()!;
     if (String.IsNullOrEmpty(heroName))
         heroName = "Theseus";
+    player = new Player(heroName);
     var level = new LevelGenerator().GenerateLevel(new Levels().LevelSettingsList[0]);
-    Game game = new Game(heroName, level);
+    Game game = new Game(heroName, level, player);
     Console.Clear();
     game.Start();
 }
@@ -68,7 +72,7 @@ void HandleNewGame()
 void LoadNewLevel(int Index)
 {
     var level = new LevelGenerator().GenerateLevel(new Levels().LevelSettingsList[Index]);
-    Game game = new Game(heroName, level);
+    Game game = new Game(heroName, level, player!);
     Console.Clear();
     game.Start();
 }

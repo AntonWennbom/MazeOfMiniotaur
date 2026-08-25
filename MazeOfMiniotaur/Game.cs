@@ -1,11 +1,17 @@
-﻿namespace MazeOfMiniotaur
+﻿using MazeOfMiniotaur.LevelData;
+using MazeOfMiniotaur.Models;
+using System.Collections;
+
+namespace MazeOfMiniotaur
 {
+
     internal class Game
     {
-        public Game(string heroName, Level level)
+        public Game(string heroName, Level level, Player player)
         {
             this.heroName = heroName;
             currentLevel = level;
+            this.player = player;
             revealed = new bool[level.Width, level.Height];
         }
 
@@ -13,13 +19,18 @@
         private int playerY = 1;
         private bool[,] revealed;
 
+        private bool isdead = false;
+
         string heroName;
         Level currentLevel;
+        Player player;
+        EnemyInstance enemyInstance;
 
         bool levelFinished = false;
 
         public void Start()
         {
+            enemyInstance = new EnemyInstance(new EnemyData());
             SetStartPosition((int)currentLevel.PlayerStartPosition.X, (int)currentLevel.PlayerStartPosition.Y);
             RevealAroundPlayer();
             Explore();
@@ -27,10 +38,18 @@
 
         void Explore()
         {
-            Console.WriteLine($"Welcome to the Maze of the Minotaur, {heroName}! - - - {currentLevel.LevelName}");
+            //Console.WriteLine($"Welcome to the Maze of the Minotaur, {heroName}! - - - {currentLevel.LevelName}");
             while (!levelFinished)
             {
+                if (isdead)
+                {
+                    Console.Clear();
+                    Console.WriteLine("You have died! Game Over.");
+                    Console.ReadKey();
+                    break;
+                }
                 Render();
+                RenderPlayerUI();
                 HandleInput();
             }
         }
@@ -39,6 +58,12 @@
         {
             playerX = x;
             playerY = y;
+        }
+
+        void RenderPlayerUI()
+        {
+            Console.SetCursorPosition(0, currentLevel.Height + 1);
+            Console.WriteLine(UiComponetns.PlayerUi(player));
         }
 
         void Render()
@@ -105,7 +130,7 @@
                 case ConsoleKey.RightArrow: newX++; break;
             }
 
-            if(currentLevel.stairs[newX, newY])
+            if (currentLevel.stairs[newX, newY])
             {
                 Console.Clear();
                 Console.WriteLine("You found the stairs to the next level!");
@@ -114,13 +139,70 @@
                 return;
             }
 
+            if (currentLevel.enemies[newX, newY])
+            {
+                HandleCombat(newX, newY);
+            }
+
             // Kollisionshantering: Gå bara om nästa ruta INTE är en vägg
             if (!currentLevel.walls[newX, newY])
             {
                 playerX = newX;
                 playerY = newY;
                 RevealAroundPlayer();
-            }      
+            }
+        }
+
+        private void HandleCombat(int newX, int newY)
+        {
+            Console.Clear();
+            var enemiesForThisLevel = enemyInstance.EnemyList.Where(e => e.Data.Level == currentLevel.EnemyLevel).ToList();
+            var enemy = enemiesForThisLevel[Random.Shared.Next(enemiesForThisLevel.Count)];
+            Console.WriteLine($"You encountered an {enemy.Data.Name}!");
+            while (true)
+            {
+                Console.Clear();
+                var damage = player.AttackEnemy(enemy);
+                UpdateBattleUI(enemy);
+                Console.ForegroundColor = ConsoleColor.Green;
+                Console.WriteLine($"You attacked the {enemy.Data.Name} for {damage - enemy.Defense} damage!");
+                Console.ResetColor();
+                Console.ReadKey();
+                if (enemy.CurrentHP <= 0)
+                {
+                    Console.WriteLine($"You defeated the {enemy.Data.Name}!");
+                    player.GainXp(enemy.Data.Level * 5);
+                    Console.WriteLine($"You gained {enemy.Data.Level * 5} XP!");
+                    Console.ReadKey();
+                    currentLevel.enemies[newX, newY] = false;
+                    Console.Clear();
+                    break;
+                }
+
+                Console.Clear();
+                var enemyDamage = enemy.AttackPlayer(player);
+                UpdateBattleUI(enemy);
+                Console.ForegroundColor = ConsoleColor.Red;
+                Console.WriteLine($"The {enemy.Data.Name} attacked you for {enemyDamage - player.Defense} damage!");
+                Console.ResetColor();
+                Console.ReadKey();
+
+                if (player.CurrentHp <= 0)
+                {
+                    Console.WriteLine($"You were defeated by the {enemy.Data.Name}!");
+                    Console.ReadKey();
+                    Console.Clear();
+                    break;
+                }
+            }
+        }
+
+        private void UpdateBattleUI(EnemyInstance enemy)
+        {
+            Console.SetCursorPosition(0, currentLevel.Height + 1);
+            Console.WriteLine(UiComponetns.PlayerUi(player));
+            Console.WriteLine(UiComponetns.EnemyUi(enemy));
+            Console.WriteLine();
         }
 
         private void RevealAroundPlayer()

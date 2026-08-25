@@ -1,4 +1,6 @@
-﻿namespace MazeOfMiniotaur
+﻿using MazeOfMiniotaur.Models;
+
+namespace MazeOfMiniotaur
 {
     public static class UiComponetns
     {
@@ -15,7 +17,7 @@
                   |_|  |_|___|_|\_|\___/ |_/_/ \_\\___/|_|_\      
     ";
 
-        public const string MainMenuOptionsScreen = 
+        public const string MainMenuOptionsScreen =
             @"Select an option: 
  1. Start Game
  2. Credits
@@ -28,5 +30,25 @@
  Press any key to continue...";
 
         public const string ExitGameScreen = @"Exiting the game...";
+
+        public const string GameCompleted = @"Congratulations! You have completed the game!";
+        public static string PlayerUi(Player player)
+        {
+            return $@"
+Name: {player.Name}
+Level: {player.Level}
+XP: {player.Xp}
+HP: {player.CurrentHp}/{player.MaxHp}
+Attack: {player.Attack}
+Defense: {player.Defense}
+Weapon: {player.Weapon.Data.Name}";
+        }
+
+        public static string EnemyUi(EnemyInstance enemy)
+        {
+            return $@"
+Name: {enemy.Data.Name}
+HP: {enemy.CurrentHP}/{enemy.Data.MaxHP}";
+        }
     }
 }

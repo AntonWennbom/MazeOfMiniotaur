@@ -2,8 +2,7 @@
 using MazeOfMiniotaur.LevelData;
 using MazeOfMiniotaur.Models;
 
-string heroName = "";
-Player player = null;
+Player player = new Player();
 
 while (true)
 {
@@ -32,7 +31,6 @@ while (true)
     }
 }
 
-
 void HandleGame()
 {
     var levelIndex = 0;
@@ -42,7 +40,7 @@ void HandleGame()
         if (player.IsDead)
         {
             Console.Clear();
-            Console.WriteLine("You have died! The Minotaur will continue to plague the Labyrinth. Game Over.");
+            Console.WriteLine(UiComponetns.GameOverScreen);
             Console.ReadKey();
             break;
         }
@@ -61,17 +59,16 @@ void HandleGame()
     }
 }
 
-
 void HandleNewGame()
 {
     Console.Clear();
     Console.WriteLine(UiComponetns.StartNewGameScreen);
-    heroName = Console.ReadLine()!;
+    string heroName = Console.ReadLine()!;
     if (String.IsNullOrEmpty(heroName))
         heroName = "Theseus";
-    player = new Player(heroName);
+    player = player.CreateNewPlayer(heroName);
     var level = new LevelGenerator().GenerateLevel(new Levels().LevelSettingsList[0]);
-    Game game = new Game(heroName, level, player);
+    Game game = new Game(level, player);
     Console.Clear();
     game.Start();
 }
@@ -79,7 +76,7 @@ void HandleNewGame()
 void LoadNewLevel(int Index)
 {
     var level = new LevelGenerator().GenerateLevel(new Levels().LevelSettingsList[Index]);
-    Game game = new Game(heroName, level, player!);
+    Game game = new Game(level, player);
     Console.Clear();
     game.Start();
 }

@@ -1,12 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace MazeOfMiniotaur.Models
+﻿namespace MazeOfMiniotaur.Models
 {
-    public class Player
+    public class Player() : Entity
     {
-        public Player(string heroName)
+        public Player CreateNewPlayer(string heroName)
         {
             Name = heroName;
             CurrentHp = 50;
@@ -15,20 +11,25 @@ namespace MazeOfMiniotaur.Models
             MaxHp = 50;
             Attack = 2;
             Defense = 1;
+            AttackDie = new Die(DieType.D4);
+            return this;
         }
 
-        public string Name { get; set; } = "";
-        public int CurrentHp { get; set; } = 0;
-        public int Level { get; set; } = 1;
         public int Xp { get; set; } = 0;
-        public int MaxHp { get; set; } = 50;
-        public int Attack { get; set; } = 2;
-        public int Defense { get; set; } = 1;
-        public bool IsDead { get; set; } = false;
+
+        public void SetAttackDie(DieType dieType)
+        {
+            AttackDie = new Die(dieType);
+        }
+
         public Weapon Weapon
         {
-            get => _weapon ?? new Weapon(new WeaponData()).WeaponList[0];
-            set => _weapon = value;
+            get => _weapon ?? new Weapon().WeaponList[0];
+            set
+            {
+                _weapon = value;
+                AttackDie = _weapon.Data.AttackDie;
+            }
         }
         private Weapon? _weapon;
 
@@ -41,16 +42,6 @@ namespace MazeOfMiniotaur.Models
             Defense += Random.Shared.Next(1, 3);
         }
 
-        public void TakeDamage(int damage)
-        {
-            int effectiveDamage = Math.Max(damage - Defense, 0);
-            CurrentHp -= effectiveDamage;
-            if (CurrentHp < 0)
-            {
-                CurrentHp = 0;
-            }
-        }
-
         public void GainXp(int xp)
         {
             Xp += xp;
@@ -59,13 +50,6 @@ namespace MazeOfMiniotaur.Models
                 LevelUp();
                 Xp = 0;
             }
-        }
-
-        public int AttackEnemy(EnemyInstance target)
-        {
-            var damage = Weapon.Data.AttackDie.Roll() + Attack;
-            target.TakeDamage(damage);
-            return damage;
         }
     }
 }

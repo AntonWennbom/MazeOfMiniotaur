@@ -3,37 +3,32 @@ using MazeOfMiniotaur.Models;
 
 namespace MazeOfMiniotaur
 {
-
     internal class Game
     {
-        public Game(string heroName, Level level, Player player)
+        public Game(Level level, Player player)
         {
-            this.heroName = heroName;
             currentLevel = level;
             this.player = player;
             revealed = new bool[level.Width, level.Height];
         }
 
-        private int playerX = 1;
-        private int playerY = 1;
+        private int playerX;
+        private int playerY;
         private bool[,] revealed;
+        private Level currentLevel;
+        private Player player;
+        private EnemyInstance enemyInstance;
+        private bool levelFinished = false;
 
-        string heroName;
-        Level currentLevel;
-        Player player;
-        EnemyInstance enemyInstance;
-
-        bool levelFinished = false;
-
-        public void Start()
+        internal void Start()
         {
-            enemyInstance = new EnemyInstance(new EnemyData());
+            enemyInstance = new EnemyInstance();
             SetStartPosition((int)currentLevel.PlayerStartPosition.X, (int)currentLevel.PlayerStartPosition.Y);
             RevealAroundPlayer();
             Explore();
         }
 
-        void Explore()
+        private void Explore()
         {
             while (!levelFinished)
             {
@@ -53,13 +48,13 @@ namespace MazeOfMiniotaur
             playerY = y;
         }
 
-        void RenderPlayerUI()
+        private void RenderPlayerUI()
         {
             Console.SetCursorPosition(0, currentLevel.Height + 1);
             Console.WriteLine(UiComponetns.PlayerUi(player));
         }
 
-        void Render()
+        private void Render()
         {
             Console.SetCursorPosition(0, 1);
 
@@ -108,7 +103,7 @@ namespace MazeOfMiniotaur
             Console.ResetColor();
         }
 
-        void HandleInput()
+        private void HandleInput()
         {
             ConsoleKeyInfo keyInfo = Console.ReadKey(true);
 
@@ -142,7 +137,6 @@ namespace MazeOfMiniotaur
                 HandleCombat(newX, newY);
             }
 
-            // Kollisionshantering: Gå bara om nästa ruta INTE är en vägg
             if (!currentLevel.walls[newX, newY])
             {
                 playerX = newX;
@@ -154,8 +148,8 @@ namespace MazeOfMiniotaur
         private void HandleChest(int newX, int newY)
         {
             Console.Clear();
-            var weaponData = new Weapon(new WeaponData());
-            var list = weaponData.WeaponList;
+            var weapon = new Weapon();
+            var list = weapon.WeaponList;
             int nextId = player.Weapon.Data.Id + 1;
 
             if (nextId < list.Count)
@@ -180,23 +174,26 @@ namespace MazeOfMiniotaur
         private void HandleCombat(int newX, int newY)
         {
             Console.Clear();
-            var enemiesForThisLevel = enemyInstance.EnemyList.Where(e => e.Data.Level == currentLevel.EnemyLevel).ToList();
+            var enemiesForThisLevel = enemyInstance.EnemyList.Where(e => e.Level == currentLevel.EnemyLevel).ToList();
             var enemy = enemiesForThisLevel[Random.Shared.Next(enemiesForThisLevel.Count)];
-            Console.WriteLine($"You encountered an {enemy.Data.Name}!");
+            Console.WriteLine($"You encountered an {enemy.Name}!");
             while (true)
             {
-                Console.Clear();
-                var damage = player.AttackEnemy(enemy);
+                Console.Clear();                
+                Console.WriteLine(enemy.AscciiArt);
+                var damage = player.AttackTarget(enemy);
                 UpdateBattleUI(enemy);
                 Console.ForegroundColor = ConsoleColor.Green;
-                Console.WriteLine($"You attacked the {enemy.Data.Name} for {Math.Max(damage - enemy.Defense, 0)} damage!");
+                Console.WriteLine($"You attacked the {enemy.Name} for {Math.Max(damage - enemy.Defense, 0)} damage!");
                 Console.ResetColor();
+                Thread.Sleep(200);
                 Console.ReadKey();
-                if (enemy.CurrentHP <= 0)
+
+                if (enemy.IsDead)
                 {
-                    Console.WriteLine($"You defeated the {enemy.Data.Name}!");
-                    player.GainXp(enemy.Data.Level * 5);
-                    Console.WriteLine($"You gained {enemy.Data.Level * 5} XP!");
+                    Console.WriteLine($"You defeated the {enemy.Name}!");
+                    player.GainXp(enemy.Level * 5);
+                    Console.WriteLine($"You gained {enemy.Level * 5} XP!");
                     Console.ReadKey();
                     currentLevel.enemies[newX, newY] = false;
                     Console.Clear();
@@ -204,17 +201,18 @@ namespace MazeOfMiniotaur
                 }
 
                 Console.Clear();
-                var enemyDamage = enemy.AttackPlayer(player);
+                Console.WriteLine(enemy.AscciiArt);
+                var enemyDamage = enemy.AttackTarget(player);
                 UpdateBattleUI(enemy);
                 Console.ForegroundColor = ConsoleColor.Red;
-                Console.WriteLine($"The {enemy.Data.Name} attacked you for {Math.Max(enemyDamage - player.Defense, 0)} damage!");
+                Console.WriteLine($"The {enemy.Name} attacked you for {Math.Max(enemyDamage - player.Defense, 0)} damage!");
                 Console.ResetColor();
+                Thread.Sleep(200);
                 Console.ReadKey();
 
-                if (player.CurrentHp <= 0)
+                if (player.IsDead)
                 {
-                    Console.WriteLine($"You were defeated by the {enemy.Data.Name}!");
-                    player.IsDead = true;
+                    Console.WriteLine($"You were defeated by the {enemy.Name}!");
                     Console.ReadKey();
                     Console.Clear();
                     break;
@@ -232,7 +230,6 @@ namespace MazeOfMiniotaur
 
         private void RevealAroundPlayer()
         {
-            // Lås upp kartan i en liten radie runt spelaren
             int radius = 1;
             for (int y = playerY - radius; y <= playerY + radius; y++)
             {

@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Text;
+﻿using System.Numerics;
 
 namespace MazeOfMiniotaur.LevelData
 {
@@ -31,11 +28,9 @@ namespace MazeOfMiniotaur.LevelData
             LevelIndex = levelIndex;
         }
 
-        // Kartans storlek
         public int Width;
         public int Height;
         public Vector2 PlayerStartPosition;
-        // Kartdata: true = vägg, false = gång
 
         public bool[,] walls;
         public bool[,] enemies;

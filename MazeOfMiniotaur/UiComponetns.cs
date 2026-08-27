@@ -31,6 +31,7 @@ namespace MazeOfMiniotaur
 
         public const string ExitGameScreen = @"Exiting the game...";
 
+        public const string GameOverScreen = @"You have died! The Minotaur will continue to plague the Labyrinth. Game Over.";
         public const string GameCompleted = @"The Minotaur has been defeated, the kingdom can now live in peace!";
         public static string PlayerUi(Player player)
         {
@@ -47,8 +48,96 @@ Weapon: {player.Weapon.Data.Name}";
         public static string EnemyUi(EnemyInstance enemy)
         {
             return $@"
-Name: {enemy.Data.Name}
-HP: {enemy.CurrentHP}/{enemy.Data.MaxHP}";
+Name: {enemy.Name}
+HP: {enemy.CurrentHp}/{enemy.MaxHp}";
         }
+
+        public static string EnemyRatAscciArt = @"
+  ()---()
+  ( . . )
+   \___/
+  /| O |\
+ / |___| \
+(_/     \_)";
+
+        public static string EnemyBatAscciArt = @"            
+   /\                 /\
+  /  \______   ______/  \
+ /   _      \ /      _   \
+/___/ \      Y      / \___\
+       \__ _/|\_ __/
+          \  U  /
+           \___/
+        ";
+
+        public static string EnemyViperAscciArt = @"
+              ____
+             / . .\
+             \  ---<
+              \  /
+    __________/ /
+ _ /_ _________/
+// /_//
+ \___/
+    ";
+
+        public static string EnemyHarpyAscciArt = @"
+ ,     ,
+(\____/)
+ (_oo_)
+   (O)
+ __||__ ";
+
+        public static string EnemyWolfAscciArt = @"
+                   / \__
+                  /  ___/
+                 /  /
+      /\/\/\____/  /
+     /              \
+    /  /____/  /\____\
+   /  /     /  /
+  /  /     /  /
+ /  /     /  /
+";
+
+        public static string EnemyHydraAscciArt = @"
+ (o.o)   (o.o)   (o.o)
+  ) (     ) (     ) (
+ /   \   /   \   /   \
+(     \_/     \_/     )
+ \                   /
+  \_________________/
+     |  |     |  |
+     (___)   (___) ";
+
+        public static string EnemyCerberosAscciArt = @"
+   /\_/\   /\_/\   /\_/\
+  ( o.o ) ( o.o ) ( o.o )
+   > ^ <   > ^ <   > ^ <
+   /   \___/   \___/   \
+  /                     \
+ /  /                 \  \
+(___)\_______________/(___)";
+        public static string EnemyMedusaAscciArt = @"
+  (S) (S)
+ (S) (S) (S)
+(S) (o.o) (S)
+ \___|___/
+   / | \
+  /  |  \
+ (   |   )
+  \__|_/";
+        public static string EnemyMinotaurAscciArt = @"
+      ,     ,
+     (\____/)
+      (_oo_)
+        (O)
+      __||__ 
+     (      )
+    (        )
+   (          )
+  (            )
+ (              )
+(                )";
     }
 }

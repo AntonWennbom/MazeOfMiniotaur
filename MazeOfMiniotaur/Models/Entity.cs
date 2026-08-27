@@ -15,7 +15,7 @@
         {
             int effectiveDamage = Math.Max(damage - Defense, 0);
             CurrentHp -= effectiveDamage;
-            if (CurrentHp < 0)
+            if (CurrentHp <= 0)
             {
                 CurrentHp = 0;
             }

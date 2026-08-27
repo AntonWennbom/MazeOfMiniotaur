@@ -9,8 +9,8 @@
             Level = 1;
             Xp = 0;
             MaxHp = 50;
-            Attack = 2;
-            Defense = 1;
+            Attack = 3;
+            Defense = 2;
             AttackDie = new Die(DieType.D4);
             return this;
         }
@@ -40,10 +40,12 @@
             CurrentHp = MaxHp;
             Attack += Random.Shared.Next(1, 3);
             Defense += Random.Shared.Next(1, 3);
+            Console.WriteLine($"Level Up => {Level}");
         }
 
         public void GainXp(int xp)
         {
+            Console.WriteLine($"You gained {xp} XP!");
             Xp += xp;
             if (Xp >= Level * 20)
             {

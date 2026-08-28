@@ -23,11 +23,13 @@ namespace MazeOfMiniotaur
  2. Credits
  3. Exit";
 
+        public const string DefaultName = "Theseus";
         public const string StartNewGameScreen = @"Enter your hero's name: ";
 
         public const string CreditsScreen = @"Credits: The Maze of the Minotaur © Bampbomp 2026
+Asccii Art is AI generated
 
- Press any key to continue...";
+Press any key to continue...";
 
         public const string ExitGameScreen = @"Exiting the game...";
 
@@ -61,43 +63,50 @@ HP: {enemy.CurrentHp}/{enemy.MaxHp}";
 (_/     \_)";
 
         public static string EnemyBatAscciArt = @"            
-   /\                 /\
-  /  \______   ______/  \
- /   _      \ /      _   \
-/___/ \      Y      / \___\
-       \__ _/|\_ __/
-          \  U  /
-           \___/
+ /\                 /\
+/ \'._   (\_/)   _.'/ \
+|.''._'--(o.o)--'_.''.|
+ \_ / `;=/ "" \=;` \ _/
+   `\__| \___/ |__/`
+        \(_|_)/
         ";
 
         public static string EnemyViperAscciArt = @"
-              ____
-             / . .\
-             \  ---<
-              \  /
-    __________/ /
- _ /_ _________/
-// /_//
- \___/
+      /^\/^\
+    _|__|  O|
+\/     /~   \_/ \
+ \____|__________/\
+       \_______   \
+               `\  \
+                 |  |
+                /  /
+               /  /
+              /  /
+             /  /
+            /__/
     ";
 
         public static string EnemyHarpyAscciArt = @"
- ,     ,
-(\____/)
- (_oo_)
-   (O)
- __||__ ";
+            .-.
+           (o.o)
+            |=|
+          __|=|__
+       .-`  | |  `-.
+      /  /\ | | /\  \
+     /  /__\| |/__\  \
+    /__/____| |____\__\
+       /  /| | |\  \
+      /__/ | | | \__\
+           /_/ \_\
+          /_/   \_\
+         /_/     \_\ ";
 
         public static string EnemyWolfAscciArt = @"
-                   / \__
-                  /  ___/
-                 /  /
-      /\/\/\____/  /
-     /              \
-    /  /____/  /\____\
-   /  /     /  /
-  /  /     /  /
- /  /     /  /
+      / \__
+ (    @\___
+ /         O
+/   (_____/
+/_____/   U
 ";
 
         public static string EnemyHydraAscciArt = @"
@@ -139,5 +148,20 @@ HP: {enemy.CurrentHp}/{enemy.MaxHp}";
   (            )
  (              )
 (                )";
+        public static string[] introStrings=
+            {
+                "Now you stand at the entrance of the Minotaur's maze.",
+                "",
+                "You smell a pungent stench drifting up from the stone halls below.",
+                "Every breath tastes of rust, dust, and old blood.",
+                "",
+                "Somewhere in the dark, heavy hooves drag across the floor.",
+                "The maze is awake. It knows you are here.",
+                "",
+                "Step forward, if you dare.",
+                "There is no turning back."
+            };
+
+        public static string PressEnterToContinue = "Press Enter to continue...";
     }
 }

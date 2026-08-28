@@ -13,7 +13,9 @@ namespace MazeOfMiniotaur
         private bool levelFinished = false;
         private readonly int combatDelay = 300;
         private readonly int explorationDelay = 16;
-        private readonly int moveCooldown = 90;
+        private readonly int moveCooldown = 120;
+        private const int mapStartY = 1;
+        private const int revealRadius = 1;
         private long nextMoveTick;
         private int movementX;
         private int movementY;
@@ -21,6 +23,11 @@ namespace MazeOfMiniotaur
 
         internal void Start()
         {
+            if(currentLevel.LevelIndex == 0)
+            {
+                Intro.ShowIntro();
+            }
+            Console.Clear();
             SetStartPosition((int)currentLevel.PlayerStartPosition.X, (int)currentLevel.PlayerStartPosition.Y);
             RevealAroundPlayer();
             Explore();
@@ -34,6 +41,9 @@ namespace MazeOfMiniotaur
 
         private void Explore()
         {
+            bool needsFullRender = true;
+            Console.CursorVisible = false;
+
             while (!levelFinished)
             {
                 if(player.IsDead)
@@ -41,22 +51,41 @@ namespace MazeOfMiniotaur
                     break;
                 }
 
-                Render();
-                RenderPlayerUI();
+                if (needsFullRender)
+                {
+                    Console.Clear();
+                    Render();
+                    RenderPlayerUI();
+                    needsFullRender = false;
+                }
 
                 ReadLatestMovementInput();
 
                 long now = Environment.TickCount64;
                 if (hasMovementInput && now >= nextMoveTick)
                 {
-                    TryMovePlayer(movementX, movementY);
-                    nextMoveTick = now + moveCooldown;
+                    int oldX = playerX;
+                    int oldY = playerY;
+                    bool stateChanged = TryMovePlayer(movementX, movementY);
+                    bool moved = oldX != playerX || oldY != playerY;
 
+                    if (moved)
+                    {
+                        RenderMovementArea(oldX, oldY, playerX, playerY);
+                    }
+                    else if (stateChanged)
+                    {
+                        needsFullRender = true;
+                    }
+
+                    nextMoveTick = now + moveCooldown;
                     hasMovementInput = false;
                 }
 
                 Thread.Sleep(explorationDelay);
             }
+
+            Console.CursorVisible = true;
         }
 
         private void ReadLatestMovementInput()
@@ -112,87 +141,115 @@ namespace MazeOfMiniotaur
 
         private void RenderPlayerUI()
         {
-            Console.SetCursorPosition(0, currentLevel.Height + 1);
-            Console.WriteLine(UiComponetns.PlayerUi(player));
+            int uiTop = currentLevel.Height + 2;
+            WriteCenteredBlock(UiComponetns.PlayerUi(player), uiTop);
         }
 
         private void Render()
         {
-            Console.SetCursorPosition(0, 1);
-
             for (int y = 0; y < currentLevel.Height; y++)
             {
                 for (int x = 0; x < currentLevel.Width; x++)
                 {
-                    if (x == playerX && y == playerY)
-                    {
-                        Console.ForegroundColor = ConsoleColor.Green;
-                        Console.Write("@");
-                    }
-                    else if (!revealed[x, y])
-                    {
-                        Console.ForegroundColor = ConsoleColor.DarkGray;
-                        Console.Write("?");
-                    }
-                    else if (currentLevel.walls[x, y])
-                    {
-                        Console.ForegroundColor = ConsoleColor.Gray;
-                        Console.Write("#");
-                    }
-                    else if (currentLevel.enemies[x, y])
-                    {
-                        Console.ForegroundColor = ConsoleColor.Red;
-                        Console.Write("M");
-                    }
-                    else if (currentLevel.chests[x, y])
-                    {
-                        Console.ForegroundColor = ConsoleColor.Yellow;
-                        Console.Write("C");
-                    }
-                    else if (currentLevel.stairs[x, y])
-                    {
-                        Console.ForegroundColor = ConsoleColor.Cyan;
-                        Console.Write("T");
-                    }
-                    else
-                    {
-                        Console.ForegroundColor = ConsoleColor.White;
-                        Console.Write(".");
-                    }
+                    DrawMapTile(x, y);
                 }
-                Console.WriteLine();
             }
+
             Console.ResetColor();
         }
 
-        private void TryMovePlayer(int dirX, int dirY)
+        private void RenderMovementArea(int oldX, int oldY, int newX, int newY)
+        {
+            int minX = Math.Max(0, Math.Min(oldX, newX) - revealRadius);
+            int maxX = Math.Min(currentLevel.Width - 1, Math.Max(oldX, newX) + revealRadius);
+            int minY = Math.Max(0, Math.Min(oldY, newY) - revealRadius);
+            int maxY = Math.Min(currentLevel.Height - 1, Math.Max(oldY, newY) + revealRadius);
+
+            for (int y = minY; y <= maxY; y++)
+            {
+                for (int x = minX; x <= maxX; x++)
+                {
+                    DrawMapTile(x, y);
+                }
+            }
+
+            Console.ResetColor();
+        }
+
+        private void DrawMapTile(int x, int y)
+        {
+            int mapStartX = Math.Max(0, (Console.WindowWidth - currentLevel.Width) / 2);
+            Console.SetCursorPosition(mapStartX + x, mapStartY + y);
+
+            if (x == playerX && y == playerY)
+            {
+                Console.ForegroundColor = ConsoleColor.Green;
+                Console.Write("@");
+            }
+            else if (!revealed[x, y])
+            {
+                Console.ForegroundColor = ConsoleColor.DarkGray;
+                Console.Write("?");
+            }
+            else if (currentLevel.walls[x, y])
+            {
+                Console.ForegroundColor = ConsoleColor.Gray;
+                Console.Write("#");
+            }
+            else if (currentLevel.enemies[x, y])
+            {
+                Console.ForegroundColor = ConsoleColor.Red;
+                Console.Write("M");
+            }
+            else if (currentLevel.chests[x, y])
+            {
+                Console.ForegroundColor = ConsoleColor.Yellow;
+                Console.Write("C");
+            }
+            else if (currentLevel.stairs[x, y])
+            {
+                Console.ForegroundColor = ConsoleColor.Cyan;
+                Console.Write("T");
+            }
+            else
+            {
+                Console.ForegroundColor = ConsoleColor.White;
+                Console.Write(".");
+            }
+        }
+
+        private bool TryMovePlayer(int dirX, int dirY)
         {
             int newX = playerX + dirX;
             int newY = playerY + dirY;
 
             if (newX < 0 || newX >= currentLevel.Width || newY < 0 || newY >= currentLevel.Height)
             {
-                return;
+                return false;
             }
 
             if (currentLevel.stairs[newX, newY])
             {
                 Console.Clear();
-                Console.WriteLine("You found the stairs to the next level!");
+                int uiTop = currentLevel.Height + 2;
+                string message = $"You found the stairs to the next level!";
+                WriteCenteredBlock(message, uiTop);
                 Console.ReadKey();
                 ClearInputBuffer();
                 levelFinished = true;
-                return;
+                return true;
             }
 
             else if (currentLevel.chests[newX, newY])
             {
                 HandleChest(newX, newY);
+                return true;
             }
 
             else if (currentLevel.enemies[newX, newY])
             {
                 HandleCombat(newX, newY);
+                return true;
             }
 
             else if (!currentLevel.walls[newX, newY])
@@ -200,7 +257,10 @@ namespace MazeOfMiniotaur
                 playerX = newX;
                 playerY = newY;
                 RevealAroundPlayer();
+                return true;
             }
+
+            return false;
         }
 
         private static void ClearInputBuffer()
@@ -222,15 +282,26 @@ namespace MazeOfMiniotaur
             {
                 Weapon item = list[nextId];
                 player.Weapon = item;
-                Console.WriteLine("You found a chest!");
-                Console.WriteLine($"Inside was a {player.Weapon.Data.Name}");
+                int uiTop = currentLevel.Height + 2;
+                string message = $@" 
+{item.Data.AsciiArt}
+
+You found a chest!
+Inside was a {player.Weapon.Data.Name}";
+           
+                WriteCenteredBlock(message, uiTop);
+
             }
             else
             {
                 var xp = Random.Shared.Next(2, 11);
                 player.GainXp(xp);
-                Console.WriteLine("You found a chest!");
-                Console.WriteLine($"Inside was a {xp} XP");
+                int uiTop = currentLevel.Height + 2;
+                string message = $@"
+You found a chest!
+Inside was {xp} XP";
+
+                WriteCenteredBlock(message, uiTop);
             }
             currentLevel.chests[newX, newY] = false;
             Console.ReadKey();
@@ -243,24 +314,22 @@ namespace MazeOfMiniotaur
             Console.Clear();
             var enemiesForThisLevel = new EnemyInstance().EnemyList.Where(e => e.Level == currentLevel.EnemyLevel).ToList();
             var enemy = enemiesForThisLevel[Random.Shared.Next(enemiesForThisLevel.Count)];
-            Console.WriteLine($"You encountered an {enemy.Name}!");
+            RenderCombatFrame(enemy, $"You encountered an {enemy.Name}!", ConsoleColor.Yellow);
+            Console.ReadKey();
+            ClearInputBuffer();
+
             while (true)
             {
-                Console.Clear();                
-                Console.WriteLine(enemy.AscciiArt);
                 var damage = player.AttackTarget(enemy);
-                UpdateBattleUI(enemy);
-                Console.ForegroundColor = ConsoleColor.Green;
-                Console.WriteLine($"You attacked the {enemy.Name} for {Math.Max(damage - enemy.Defense, 0)} damage!");
-                Console.ResetColor();
+                RenderCombatFrame(enemy, $"You attacked the {enemy.Name} for {Math.Max(damage - enemy.Defense, 0)} damage!", ConsoleColor.Green);
                 Thread.Sleep(combatDelay);
                 Console.ReadKey();
                 ClearInputBuffer();
 
                 if (enemy.IsDead)
                 {
-                    Console.WriteLine($"You defeated the {enemy.Name}!");
                     player.GainXp(enemy.Level * 5);
+                    RenderCombatFrame(enemy, $"You defeated the {enemy.Name}! You gained {enemy.Level * 5} XP!", ConsoleColor.Green);
                     Console.ReadKey();
                     ClearInputBuffer();
                     currentLevel.enemies[newX, newY] = false;
@@ -268,20 +337,15 @@ namespace MazeOfMiniotaur
                     break;
                 }
 
-                Console.Clear();
-                Console.WriteLine(enemy.AscciiArt);
                 var enemyDamage = enemy.AttackTarget(player);
-                UpdateBattleUI(enemy);
-                Console.ForegroundColor = ConsoleColor.Red;
-                Console.WriteLine($"The {enemy.Name} attacked you for {Math.Max(enemyDamage - player.Defense, 0)} damage!");
-                Console.ResetColor();
+                RenderCombatFrame(enemy, $"The {enemy.Name} attacked you for {Math.Max(enemyDamage - player.Defense, 0)} damage!", ConsoleColor.Red);
                 Thread.Sleep(combatDelay);
                 Console.ReadKey();
                 ClearInputBuffer();
 
                 if (player.IsDead)
                 {
-                    Console.WriteLine($"You were defeated by the {enemy.Name}!");
+                    RenderCombatFrame(enemy, $"You were defeated by the {enemy.Name}!", ConsoleColor.Red);
                     Console.ReadKey();
                     ClearInputBuffer();
                     Console.Clear();
@@ -290,20 +354,123 @@ namespace MazeOfMiniotaur
             }
         }
 
-        private void UpdateBattleUI(EnemyInstance enemy)
+        private void RenderCombatFrame(EnemyInstance enemy, string actionText, ConsoleColor actionColor)
         {
-            Console.SetCursorPosition(0, currentLevel.Height + 1);
-            Console.WriteLine(UiComponetns.PlayerUi(player));
-            Console.WriteLine(UiComponetns.EnemyUi(enemy));
-            Console.WriteLine();
+            Console.Clear();
+
+            int top = 1;
+            top = WriteCenteredBlock(enemy.AscciiArt, top) + 1;
+            top = WriteCenteredBlock(UiComponetns.PlayerUi(player), top) + 1;
+            top = WriteCenteredBlock(UiComponetns.EnemyUi(enemy), top) + 1;
+
+            WriteCenteredLine(actionText, top, actionColor);
+            Console.ResetColor();
+        }
+
+        private int WriteCenteredBlock(string block, int topY)
+        {
+            var lines = block.Replace("\r", string.Empty).Split('\n');
+            int start = 0;
+            int end = lines.Length - 1;
+
+            while (start <= end && string.IsNullOrWhiteSpace(lines[start]))
+            {
+                start++;
+            }
+
+            while (end >= start && string.IsNullOrWhiteSpace(lines[end]))
+            {
+                end--;
+            }
+
+            if (start > end)
+            {
+                return topY;
+            }
+
+            int consoleWidth = Math.Max(1, Console.WindowWidth);
+            int blockWidth = 0;
+            for (int i = start; i <= end; i++)
+            {
+                if (lines[i].Length > blockWidth)
+                {
+                    blockWidth = lines[i].Length;
+                }
+            }
+
+            int blockX = Math.Max(0, (consoleWidth - blockWidth) / 2);
+
+            int outputLineIndex = 0;
+            for (int i = start; i <= end; i++)
+            {
+                int y = topY + outputLineIndex;
+                if (y >= 0 && y < Console.WindowHeight)
+                {
+                    string line = lines[i];
+                    if (line.Length > consoleWidth)
+                    {
+                        line = line[..consoleWidth];
+                    }
+
+                    ClearConsoleLine(y);
+                    Console.SetCursorPosition(blockX, y);
+                    Console.Write(line);
+                }
+
+                outputLineIndex++;
+            }
+
+            return topY + outputLineIndex;
+        }
+
+        private static void WriteCenteredLine(string text, int y, ConsoleColor? color = null)
+        {
+            if (y < 0 || y >= Console.WindowHeight)
+            {
+                return;
+            }
+
+            int consoleWidth = Math.Max(1, Console.WindowWidth);
+            string safeText = text;
+            if (safeText.Length > consoleWidth)
+            {
+                safeText = safeText[..consoleWidth];
+            }
+
+            int x = Math.Max(0, (consoleWidth - safeText.Length) / 2);
+            var previousColor = Console.ForegroundColor;
+
+            if (color.HasValue)
+            {
+                Console.ForegroundColor = color.Value;
+            }
+
+            ClearConsoleLine(y);
+            Console.SetCursorPosition(x, y);
+            Console.Write(safeText);
+
+            if (color.HasValue)
+            {
+                Console.ForegroundColor = previousColor;
+            }
+        }
+
+        private static void ClearConsoleLine(int y)
+        {
+            if (y < 0 || y >= Console.WindowHeight)
+            {
+                return;
+            }
+
+            Console.SetCursorPosition(0, y);
+            Console.Write(new string(' ', Math.Max(1, Console.WindowWidth)));
         }
 
         private void RevealAroundPlayer()
         {
-            int radius = 1;
-            for (int y = playerY - radius; y <= playerY + radius; y++)
+            for (int y = playerY - revealRadius; y <= playerY + revealRadius; y++)
             {
-                for (int x = playerX - radius; x <= playerX + radius; x++)
+                for (int x = playerX - revealRadius; x <= playerX + revealRadius; x++)
                 {
                     if (x >= 0 && x < currentLevel.Width && y >= 0 && y < currentLevel.Height)
                     {

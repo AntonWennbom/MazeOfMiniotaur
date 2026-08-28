@@ -14,7 +14,7 @@ namespace MazeOfMiniotaur
                 Console.Clear();
                 Console.CursorVisible = false;
                 PrintTitleScreen();
-                Console.WriteLine(UiComponetns.MainMenuOptionsScreen);
+                PrintCenteredBlock(UiComponetns.MainMenuOptionsScreen);
                 var key = Console.ReadKey(true);
 
                 switch (key.Key)
@@ -45,7 +45,7 @@ namespace MazeOfMiniotaur
                     if (player.IsDead)
                     {
                         Console.Clear();
-                        Console.WriteLine(UiComponetns.GameOverScreen);
+                        PrintCenteredBlock(UiComponetns.GameOverScreen);
                         Console.ReadKey();
                         break;
                     }
@@ -53,7 +53,7 @@ namespace MazeOfMiniotaur
                     if (levelIndex < 0 || levelIndex >= new Levels().LevelSettingsList.Count)
                     {
                         Console.Clear();
-                        Console.WriteLine(UiComponetns.GameCompleted);
+                        PrintCenteredBlock(UiComponetns.GameCompleted);
                         Console.ReadKey();
                         break;
                     }
@@ -67,10 +67,10 @@ namespace MazeOfMiniotaur
             void HandleNewGame()
             {
                 Console.Clear();
-                Console.WriteLine(UiComponetns.StartNewGameScreen);
+                PrintCenteredBlock(UiComponetns.StartNewGameScreen, false);
                 string heroName = Console.ReadLine()!;
                 if (String.IsNullOrEmpty(heroName))
-                    heroName = "Theseus";
+                    heroName = UiComponetns.DefaultName;
                 player = player.CreateNewPlayer(heroName);
                 player.Weapon = new Weapon().WeaponList[0];
                 var level = new LevelGenerator().GenerateLevel(new Levels().LevelSettingsList[0]);
@@ -91,22 +91,42 @@ namespace MazeOfMiniotaur
             {
                 Console.Clear();
                 PrintTitleScreen();
-                Console.WriteLine(UiComponetns.CreditsScreen);
+                PrintCenteredBlock(UiComponetns.CreditsScreen);
                 Console.ReadKey();
             }
 
             static void ExitGame()
             {
                 Console.Clear();
-                Console.WriteLine(UiComponetns.ExitGameScreen);
+                PrintCenteredBlock(UiComponetns.ExitGameScreen);
                 Environment.Exit(0);
             }
 
             static void PrintTitleScreen()
             {
                 Console.ForegroundColor = ConsoleColor.Green;
-                Console.WriteLine(UiComponetns.TitleScreenAscii);
+                PrintCenteredBlock(UiComponetns.TitleScreenAscii);
                 Console.ForegroundColor = ConsoleColor.White;
+            }
+
+            static void PrintCenteredBlock(string block, bool writeLine = true)
+            {
+                var lines = block.Replace("\r", string.Empty).Split('\n');
+                int width = Console.WindowWidth;
+
+                foreach (var line in lines)
+                {
+                    int x = Math.Max(0, (width - line.Length) / 2);
+                    Console.SetCursorPosition(x, Console.CursorTop);
+                    if (writeLine)
+                    {
+                        Console.WriteLine(line);
+                    }
+                    else
+                    {
+                        Console.Write(line);
+                    }
+                }
             }
         }
 

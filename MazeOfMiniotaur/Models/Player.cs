@@ -36,9 +36,9 @@
         public void LevelUp()
         {
             Level++;
-            MaxHp += Random.Shared.Next(1, 11);
+            MaxHp += Random.Shared.Next(5, 16);
             CurrentHp = MaxHp;
-            Attack += Random.Shared.Next(1, 3);
+            Attack += Random.Shared.Next(1, 4);
             Defense += Random.Shared.Next(1, 3);
             Console.WriteLine($"Level Up => {Level}");
         }

@@ -7,7 +7,7 @@ namespace MazeOfMiniotaur
     internal class MainMenu
     {
         private int _windowCenter => Math.Max(0, Console.WindowHeight / 2);
-        private Player player = new Player();
+        private Player player = new("");
 
         public void StartGame()
         {
@@ -74,7 +74,7 @@ namespace MazeOfMiniotaur
             string heroName = Console.ReadLine()!;
             if (String.IsNullOrEmpty(heroName))
                 heroName = UiComponetns.DefaultName;
-            player = player.CreateNewPlayer(heroName);
+            player = new Player(heroName);
             player.Weapon = new Weapon().WeaponList[0];
             var level = new LevelGenerator().GenerateLevel(new Levels().LevelSettingsList[0]);
             Game game = new Game(level, player);

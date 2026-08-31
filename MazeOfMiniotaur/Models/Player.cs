@@ -1,8 +1,8 @@
 ﻿namespace MazeOfMiniotaur.Models;
 
-public class Player() : Entity
+public class Player : Entity
 {
-    public Player CreateNewPlayer(string heroName)
+    public Player(string heroName)
     {
         Name = heroName;
         CurrentHp = 50;
@@ -12,7 +12,6 @@ public class Player() : Entity
         Attack = 3;
         Defense = 2;
         AttackDie = new Die(DieType.D4);
-        return this;
     }
 
     public int Xp { get; set; } = 0;

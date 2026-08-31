@@ -19,6 +19,7 @@ namespace MazeOfMiniotaur
 
         public const string MainMenuOptionsScreen =
             @"Select an option: 
+
  1. Start Game
  2. Credits
  3. Exit";
@@ -40,11 +41,12 @@ Press any key to continue...";
             return $@"
 Name: {player.Name}
 Level: {player.Level}
-XP: {player.Xp}
+
 HP: {player.CurrentHp}/{player.MaxHp}
 Attack: {player.Attack}
 Defense: {player.Defense}
-Weapon: {player.Weapon.Data.Name}";
+Weapon: {player.Weapon.Data.Name}
+XP: { player.Xp}/{player.XpToNextLevel}";
         }
 
         public static string EnemyUi(EnemyInstance enemy)
@@ -54,7 +56,7 @@ Name: {enemy.Name}
 HP: {enemy.CurrentHp}/{enemy.MaxHp}";
         }
 
-        public static string EnemyRatAscciArt = @"
+        public const string EnemyRatAsciiArt = @"
   ()---()
   ( . . )
    \___/
@@ -62,7 +64,7 @@ HP: {enemy.CurrentHp}/{enemy.MaxHp}";
  / |___| \
 (_/     \_)";
 
-        public static string EnemyBatAscciArt = @"            
+        public const string EnemyBatAsciiArt = @"            
  /\                 /\
 / \'._   (\_/)   _.'/ \
 |.''._'--(o.o)--'_.''.|
@@ -71,7 +73,7 @@ HP: {enemy.CurrentHp}/{enemy.MaxHp}";
         \(_|_)/
         ";
 
-        public static string EnemyViperAscciArt = @"
+        public const string EnemyViperAsciiArt = @"
       /^\/^\
     _|__|  O|
 \/     /~   \_/ \
@@ -86,7 +88,7 @@ HP: {enemy.CurrentHp}/{enemy.MaxHp}";
             /__/
     ";
 
-        public static string EnemyHarpyAscciArt = @"
+        public const string EnemyHarpyAsciiArt = @"
             .-.
            (o.o)
             |=|
@@ -101,7 +103,7 @@ HP: {enemy.CurrentHp}/{enemy.MaxHp}";
           /_/   \_\
          /_/     \_\ ";
 
-        public static string EnemyWolfAscciArt = @"
+        public const string EnemyWolfAsciiArt = @"
       / \__
  (    @\___
  /         O
@@ -109,7 +111,7 @@ HP: {enemy.CurrentHp}/{enemy.MaxHp}";
 /_____/   U
 ";
 
-        public static string EnemyHydraAscciArt = @"
+        public const string EnemyHydraAsciiArt = @"
  (o.o)   (o.o)   (o.o)
   ) (     ) (     ) (
  /   \   /   \   /   \
@@ -119,7 +121,7 @@ HP: {enemy.CurrentHp}/{enemy.MaxHp}";
      |  |     |  |
      (___)   (___) ";
 
-        public static string EnemyCerberosAscciArt = @"
+        public const string EnemyCerberosAsciiArt = @"
    /\_/\   /\_/\   /\_/\
   ( o.o ) ( o.o ) ( o.o )
    > ^ <   > ^ <   > ^ <
@@ -127,7 +129,7 @@ HP: {enemy.CurrentHp}/{enemy.MaxHp}";
   /                     \
  /  /                 \  \
 (___)\_______________/(___)";
-        public static string EnemyMedusaAscciArt = @"
+        public const string EnemyMedusaAsciiArt = @"
   (S) (S)
  (S) (S) (S)
 (S) (o.o) (S)
@@ -136,7 +138,7 @@ HP: {enemy.CurrentHp}/{enemy.MaxHp}";
   /  |  \
  (   |   )
   \__|_/";
-        public static string EnemyMinotaurAscciArt = @"
+        public const string EnemyMinotaurAsciiArt = @"
       ,     ,
      (\____/)
       (_oo_)
@@ -148,7 +150,7 @@ HP: {enemy.CurrentHp}/{enemy.MaxHp}";
   (            )
  (              )
 (                )";
-        public static string[] introStrings =
+        public static readonly string[] IntroStrings =
             {
                 "Now you stand at the entrance of the Minotaur's maze.",
                 "",
@@ -162,7 +164,7 @@ HP: {enemy.CurrentHp}/{enemy.MaxHp}";
                 "There is no turning back."
             };
 
-        public static string PressEnterToContinue = "Press Enter to continue...";
+        public const string PressEnterToContinue = "Press Enter to continue...";
 
         public static string OpenWeaponChest(Player player, Weapon item) { return $@" 
 {item.Data.AsciiArt}

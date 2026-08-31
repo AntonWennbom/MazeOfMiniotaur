@@ -4,7 +4,7 @@ internal class Intro
 {
     public static void ShowIntro()
     {
-        string[] intro = UiComponetns.introStrings;
+        string[] intro = UiComponetns.IntroStrings;
 
         int scrollDelay = 600;
         int startOffset = Console.WindowHeight - 1;

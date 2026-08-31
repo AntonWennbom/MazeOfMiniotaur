@@ -15,7 +15,7 @@ public class Player : Entity
     }
 
     public int Xp { get; set; } = 0;
-
+    public int XpToNextLevel => Level * 20;
     public void SetAttackDie(DieType dieType)
     {
         AttackDie = new Die(dieType);
@@ -46,7 +46,7 @@ public class Player : Entity
     {
         Console.WriteLine($"You gained {xp} XP!");
         Xp += xp;
-        if (Xp >= Level * 20)
+        if (Xp >= XpToNextLevel)
         {
             LevelUp();
             Xp = 0;

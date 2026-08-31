@@ -12,6 +12,7 @@ internal class Game(Level level, Player player)
     private readonly Level _currentLevel = level;
     private readonly Player _player = player;
     private bool _levelFinished = false;
+    private readonly int _chestDelay = 1000;
     private readonly int _combatDelay = 300;
     private readonly int _explorationDelay = 16;
     private readonly int _moveCooldown = 120;
@@ -21,8 +22,9 @@ internal class Game(Level level, Player player)
     private int _movementX;
     private int _movementY;
     private bool _hasMovementInput;
+    private List<EnemyInstance> _enemiesForThisLevel => [.. new EnemyInstance().EnemyList.Where(e => e.Level == _currentLevel.EnemyLevel)];
 
-    internal void Start()
+    internal void Start()   
     {
         if(_currentLevel.LevelIndex == 0)
         {
@@ -289,12 +291,15 @@ internal class Game(Level level, Player player)
         }
         else
         {
-            var xp = Random.Shared.Next(2, 11);
+            var minXpGain = 2;
+            var maxXpGain = 11;
+            var xp = Random.Shared.Next(minXpGain, maxXpGain + 1);
             _player.GainXp(xp);
             int uiTop = _currentLevel.Height + 2;
             LayoutUtils.WriteCenteredBlock(UiComponetns.OpenXpChest(xp), uiTop);
         }
         _currentLevel.chests[newX, newY] = false;
+        Thread.Sleep(_chestDelay);
         Console.ReadKey();
         ClearInputBuffer();
         Console.Clear();
@@ -303,8 +308,7 @@ internal class Game(Level level, Player player)
     private void HandleCombat(int newX, int newY)
     {
         Console.Clear();
-        var enemiesForThisLevel = new EnemyInstance().EnemyList.Where(e => e.Level == _currentLevel.EnemyLevel).ToList();
-        var enemy = enemiesForThisLevel[Random.Shared.Next(enemiesForThisLevel.Count)];
+        var enemy = _enemiesForThisLevel[Random.Shared.Next(_enemiesForThisLevel.Count)];
         RenderCombatFrame(enemy, $"You encountered an {enemy.Name}!", ConsoleColor.Yellow);
         Console.ReadKey();
         ClearInputBuffer();

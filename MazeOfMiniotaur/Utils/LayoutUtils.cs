@@ -100,26 +100,5 @@
 
             return topY + outputLineIndex;
         }
-
-        public static void PrintCenteredBlock(string block, bool writeLine = true)
-        {
-            var lines = block.Replace("\r", string.Empty).Split('\n');
-            int width = Console.WindowWidth;
-
-            foreach (var line in lines)
-            {
-                int x = Math.Max(0, (width - line.Length) / 2);
-                Console.SetCursorPosition(x, Console.CursorTop);
-                if (writeLine)
-                {
-                    Console.WriteLine(line);
-                }
-                else
-                {
-                    Console.Write(line);
-                }
-            }
-        }
-
     }
 }

@@ -48,7 +48,7 @@ namespace MazeOfMiniotaur
                 if (player.IsDead)
                 {
                     Console.Clear();
-                    LayoutUtils.PrintCenteredBlock(UiComponetns.GameOverScreen);
+                    LayoutUtils.WriteCenteredBlock(UiComponetns.GameOverScreen, _windowCenter);
                     Console.ReadKey();
                     break;
                 }
@@ -56,7 +56,7 @@ namespace MazeOfMiniotaur
                 if (levelIndex < 0 || levelIndex >= new Levels().LevelSettingsList.Count)
                 {
                     Console.Clear();
-                    LayoutUtils.PrintCenteredBlock(UiComponetns.GameCompleted);
+                    LayoutUtils.WriteCenteredBlock(UiComponetns.GameCompleted, _windowCenter);
                     Console.ReadKey();
                     break;
                 }
@@ -94,14 +94,14 @@ namespace MazeOfMiniotaur
         {
             Console.Clear();
             PrintTitleScreen();
-            LayoutUtils.PrintCenteredBlock(UiComponetns.CreditsScreen);
+            LayoutUtils.WriteCenteredBlock(UiComponetns.CreditsScreen, _windowCenter);
             Console.ReadKey();
         }
 
         private void ExitGame()
         {
             Console.Clear();
-            LayoutUtils.PrintCenteredBlock(UiComponetns.ExitGameScreen);
+            LayoutUtils.WriteCenteredBlock(UiComponetns.ExitGameScreen, _windowCenter);
             Environment.Exit(0);
         }
 

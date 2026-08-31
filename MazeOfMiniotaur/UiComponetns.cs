@@ -148,7 +148,7 @@ HP: {enemy.CurrentHp}/{enemy.MaxHp}";
   (            )
  (              )
 (                )";
-        public static string[] introStrings=
+        public static string[] introStrings =
             {
                 "Now you stand at the entrance of the Minotaur's maze.",
                 "",
@@ -163,5 +163,17 @@ HP: {enemy.CurrentHp}/{enemy.MaxHp}";
             };
 
         public static string PressEnterToContinue = "Press Enter to continue...";
+
+        public static string OpenWeaponChest(Player player, Weapon item) { return $@" 
+{item.Data.AsciiArt}
+
+You found a chest!
+Inside was a {player.Weapon.Data.Name}"; }
+
+        public static string OpenXpChest(int xp) { return $@"
+You found a chest!
+Inside was {xp} XP"; }
+
+        //public const string EnemyEncountered() = "You have encountered an enemy!";
     }
 }

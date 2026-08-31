@@ -1,481 +1,372 @@
 ﻿using MazeOfMiniotaur.LevelData;
 using MazeOfMiniotaur.Models;
+using MazeOfMiniotaur.Utils;
 
-namespace MazeOfMiniotaur
+namespace MazeOfMiniotaur;
+
+internal class Game(Level level, Player player)
 {
-    internal class Game(Level level, Player player)
+    private int _playerX;
+    private int _playerY;
+    private readonly bool[,] _revealed = new bool[level.Width, level.Height];
+    private readonly Level _currentLevel = level;
+    private readonly Player _player = player;
+    private bool _levelFinished = false;
+    private readonly int _combatDelay = 300;
+    private readonly int _explorationDelay = 16;
+    private readonly int _moveCooldown = 120;
+    private const int _mapStartY = 1;
+    private const int _revealRadius = 1;
+    private long _nextMoveTick;
+    private int _movementX;
+    private int _movementY;
+    private bool _hasMovementInput;
+
+    internal void Start()
     {
-        private int playerX;
-        private int playerY;
-        private readonly bool[,] revealed = new bool[level.Width, level.Height];
-        private readonly Level currentLevel = level;
-        private readonly Player player = player;
-        private bool levelFinished = false;
-        private readonly int combatDelay = 300;
-        private readonly int explorationDelay = 16;
-        private readonly int moveCooldown = 120;
-        private const int mapStartY = 1;
-        private const int revealRadius = 1;
-        private long nextMoveTick;
-        private int movementX;
-        private int movementY;
-        private bool hasMovementInput;
-
-        internal void Start()
+        if(_currentLevel.LevelIndex == 0)
         {
-            if(currentLevel.LevelIndex == 0)
-            {
-                Intro.ShowIntro();
-            }
-            Console.Clear();
-            SetStartPosition((int)currentLevel.PlayerStartPosition.X, (int)currentLevel.PlayerStartPosition.Y);
-            RevealAroundPlayer();
-            Explore();
+            Intro.ShowIntro();
         }
+        Console.Clear();
+        SetStartPosition((int)_currentLevel.PlayerStartPosition.X, (int)_currentLevel.PlayerStartPosition.Y);
+        RevealAroundPlayer();
+        Explore();
+    }
 
-        private void SetStartPosition(int x, int y)
+    private void SetStartPosition(int x, int y)
+    {
+        _playerX = x;
+        _playerY = y;
+    }
+
+    private void Explore()
+    {
+        bool needsFullRender = true;
+        Console.CursorVisible = false;
+
+        while (!_levelFinished)
         {
-            playerX = x;
-            playerY = y;
-        }
-
-        private void Explore()
-        {
-            bool needsFullRender = true;
-            Console.CursorVisible = false;
-
-            while (!levelFinished)
+            if(_player.IsDead)
             {
-                if(player.IsDead)
-                {
-                    break;
-                }
-
-                if (needsFullRender)
-                {
-                    Console.Clear();
-                    Render();
-                    RenderPlayerUI();
-                    needsFullRender = false;
-                }
-
-                ReadLatestMovementInput();
-
-                long now = Environment.TickCount64;
-                if (hasMovementInput && now >= nextMoveTick)
-                {
-                    int oldX = playerX;
-                    int oldY = playerY;
-                    bool stateChanged = TryMovePlayer(movementX, movementY);
-                    bool moved = oldX != playerX || oldY != playerY;
-
-                    if (moved)
-                    {
-                        RenderMovementArea(oldX, oldY, playerX, playerY);
-                    }
-                    else if (stateChanged)
-                    {
-                        needsFullRender = true;
-                    }
-
-                    nextMoveTick = now + moveCooldown;
-                    hasMovementInput = false;
-                }
-
-                Thread.Sleep(explorationDelay);
+                break;
             }
 
-            Console.CursorVisible = true;
-        }
-
-        private void ReadLatestMovementInput()
-        {
-            bool gotDirectionalInput = false;
-            int latestX = 0;
-            int latestY = 0;
-
-            while (Console.KeyAvailable)
-            {
-                var key = Console.ReadKey(true);
-                if (TryGetMovementVector(key.Key, out int dirX, out int dirY))
-                {
-                    gotDirectionalInput = true;
-                    latestX = dirX;
-                    latestY = dirY;
-                }
-            }
-
-            if (!gotDirectionalInput)
-            {
-                return;
-            }
-
-            hasMovementInput = true;
-            movementX = latestX;
-            movementY = latestY;
-        }
-
-        private static bool TryGetMovementVector(ConsoleKey key, out int dirX, out int dirY)
-        {
-            dirX = 0;
-            dirY = 0;
-
-            switch (key)
-            {
-                case ConsoleKey.UpArrow:
-                    dirY = -1;
-                    return true;
-                case ConsoleKey.DownArrow:
-                    dirY = 1;
-                    return true;
-                case ConsoleKey.LeftArrow:
-                    dirX = -1;
-                    return true;
-                case ConsoleKey.RightArrow:
-                    dirX = 1;
-                    return true;
-                default:
-                    return false;
-            }
-        }
-
-        private void RenderPlayerUI()
-        {
-            int uiTop = currentLevel.Height + 2;
-            WriteCenteredBlock(UiComponetns.PlayerUi(player), uiTop);
-        }
-
-        private void Render()
-        {
-            for (int y = 0; y < currentLevel.Height; y++)
-            {
-                for (int x = 0; x < currentLevel.Width; x++)
-                {
-                    DrawMapTile(x, y);
-                }
-            }
-
-            Console.ResetColor();
-        }
-
-        private void RenderMovementArea(int oldX, int oldY, int newX, int newY)
-        {
-            int minX = Math.Max(0, Math.Min(oldX, newX) - revealRadius);
-            int maxX = Math.Min(currentLevel.Width - 1, Math.Max(oldX, newX) + revealRadius);
-            int minY = Math.Max(0, Math.Min(oldY, newY) - revealRadius);
-            int maxY = Math.Min(currentLevel.Height - 1, Math.Max(oldY, newY) + revealRadius);
-
-            for (int y = minY; y <= maxY; y++)
-            {
-                for (int x = minX; x <= maxX; x++)
-                {
-                    DrawMapTile(x, y);
-                }
-            }
-
-            Console.ResetColor();
-        }
-
-        private void DrawMapTile(int x, int y)
-        {
-            int mapStartX = Math.Max(0, (Console.WindowWidth - currentLevel.Width) / 2);
-            Console.SetCursorPosition(mapStartX + x, mapStartY + y);
-
-            if (x == playerX && y == playerY)
-            {
-                Console.ForegroundColor = ConsoleColor.Green;
-                Console.Write("@");
-            }
-            else if (!revealed[x, y])
-            {
-                Console.ForegroundColor = ConsoleColor.DarkGray;
-                Console.Write("?");
-            }
-            else if (currentLevel.walls[x, y])
-            {
-                Console.ForegroundColor = ConsoleColor.Gray;
-                Console.Write("#");
-            }
-            else if (currentLevel.enemies[x, y])
-            {
-                Console.ForegroundColor = ConsoleColor.Red;
-                Console.Write("M");
-            }
-            else if (currentLevel.chests[x, y])
-            {
-                Console.ForegroundColor = ConsoleColor.Yellow;
-                Console.Write("C");
-            }
-            else if (currentLevel.stairs[x, y])
-            {
-                Console.ForegroundColor = ConsoleColor.Cyan;
-                Console.Write("T");
-            }
-            else
-            {
-                Console.ForegroundColor = ConsoleColor.White;
-                Console.Write(".");
-            }
-        }
-
-        private bool TryMovePlayer(int dirX, int dirY)
-        {
-            int newX = playerX + dirX;
-            int newY = playerY + dirY;
-
-            if (newX < 0 || newX >= currentLevel.Width || newY < 0 || newY >= currentLevel.Height)
-            {
-                return false;
-            }
-
-            if (currentLevel.stairs[newX, newY])
+            if (needsFullRender)
             {
                 Console.Clear();
-                int uiTop = currentLevel.Height + 2;
-                string message = $"You found the stairs to the next level!";
-                WriteCenteredBlock(message, uiTop);
-                Console.ReadKey();
-                ClearInputBuffer();
-                levelFinished = true;
-                return true;
+                Render();
+                RenderPlayerUI();
+                needsFullRender = false;
             }
 
-            else if (currentLevel.chests[newX, newY])
+            ReadLatestMovementInput();
+
+            long now = Environment.TickCount64;
+            if (_hasMovementInput && now >= _nextMoveTick)
             {
-                HandleChest(newX, newY);
-                return true;
+                int oldX = _playerX;
+                int oldY = _playerY;
+                bool stateChanged = TryMovePlayer(_movementX, _movementY);
+                bool moved = oldX != _playerX || oldY != _playerY;
+
+                if (moved)
+                {
+                    RenderMovementArea(oldX, oldY, _playerX, _playerY);
+                }
+                else if (stateChanged)
+                {
+                    needsFullRender = true;
+                }
+
+                _nextMoveTick = now + _moveCooldown;
+                _hasMovementInput = false;
             }
 
-            else if (currentLevel.enemies[newX, newY])
+            Thread.Sleep(_explorationDelay);
+        }
+
+        Console.CursorVisible = true;
+    }
+
+    private void ReadLatestMovementInput()
+    {
+        bool gotDirectionalInput = false;
+        int latestX = 0;
+        int latestY = 0;
+
+        while (Console.KeyAvailable)
+        {
+            var key = Console.ReadKey(true);
+            if (TryGetMovementVector(key.Key, out int dirX, out int dirY))
             {
-                HandleCombat(newX, newY);
-                return true;
+                gotDirectionalInput = true;
+                latestX = dirX;
+                latestY = dirY;
             }
+        }
 
-            else if (!currentLevel.walls[newX, newY])
+        if (!gotDirectionalInput)
+        {
+            return;
+        }
+
+        _hasMovementInput = true;
+        _movementX = latestX;
+        _movementY = latestY;
+    }
+
+    private static bool TryGetMovementVector(ConsoleKey key, out int dirX, out int dirY)
+    {
+        dirX = 0;
+        dirY = 0;
+
+        switch (key)
+        {
+            case ConsoleKey.UpArrow:
+                dirY = -1;
+                return true;
+            case ConsoleKey.DownArrow:
+                dirY = 1;
+                return true;
+            case ConsoleKey.LeftArrow:
+                dirX = -1;
+                return true;
+            case ConsoleKey.RightArrow:
+                dirX = 1;
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    private void RenderPlayerUI()
+    {
+        int uiTop = _currentLevel.Height + 2;
+        LayoutUtils.WriteCenteredBlock(UiComponetns.PlayerUi(_player), uiTop);
+    }
+
+    private void Render()
+    {
+        for (int y = 0; y < _currentLevel.Height; y++)
+        {
+            for (int x = 0; x < _currentLevel.Width; x++)
             {
-                playerX = newX;
-                playerY = newY;
-                RevealAroundPlayer();
-                return true;
+                DrawMapTile(x, y);
             }
+        }
 
+        Console.ResetColor();
+    }
+
+    private void RenderMovementArea(int oldX, int oldY, int newX, int newY)
+    {
+        int minX = Math.Max(0, Math.Min(oldX, newX) - _revealRadius);
+        int maxX = Math.Min(_currentLevel.Width - 1, Math.Max(oldX, newX) + _revealRadius);
+        int minY = Math.Max(0, Math.Min(oldY, newY) - _revealRadius);
+        int maxY = Math.Min(_currentLevel.Height - 1, Math.Max(oldY, newY) + _revealRadius);
+
+        for (int y = minY; y <= maxY; y++)
+        {
+            for (int x = minX; x <= maxX; x++)
+            {
+                DrawMapTile(x, y);
+            }
+        }
+
+        Console.ResetColor();
+    }
+
+    private void DrawMapTile(int x, int y)
+    {
+        int mapStartX = Math.Max(0, (Console.WindowWidth - _currentLevel.Width) / 2);
+        Console.SetCursorPosition(mapStartX + x, _mapStartY + y);
+
+        if (x == _playerX && y == _playerY)
+        {
+            Console.ForegroundColor = ConsoleColor.Green;
+            Console.Write("@");
+        }
+        else if (!_revealed[x, y])
+        {
+            Console.ForegroundColor = ConsoleColor.DarkGray;
+            Console.Write("?");
+        }
+        else if (_currentLevel.walls[x, y])
+        {
+            Console.ForegroundColor = ConsoleColor.Gray;
+            Console.Write("#");
+        }
+        else if (_currentLevel.enemies[x, y])
+        {
+            Console.ForegroundColor = ConsoleColor.Red;
+            Console.Write("M");
+        }
+        else if (_currentLevel.chests[x, y])
+        {
+            Console.ForegroundColor = ConsoleColor.Yellow;
+            Console.Write("C");
+        }
+        else if (_currentLevel.stairs[x, y])
+        {
+            Console.ForegroundColor = ConsoleColor.Cyan;
+            Console.Write("T");
+        }
+        else
+        {
+            Console.ForegroundColor = ConsoleColor.White;
+            Console.Write(".");
+        }
+    }
+
+    private bool TryMovePlayer(int dirX, int dirY)
+    {
+        int newX = _playerX + dirX;
+        int newY = _playerY + dirY;
+
+        if (newX < 0 || newX >= _currentLevel.Width || newY < 0 || newY >= _currentLevel.Height)
+        {
             return false;
         }
 
-        private static void ClearInputBuffer()
-        {
-            while (Console.KeyAvailable)
-            {
-                Console.ReadKey(true);
-            }
-        }
-
-        private void HandleChest(int newX, int newY)
+        if (_currentLevel.stairs[newX, newY])
         {
             Console.Clear();
-            var weapon = new Weapon();
-            var list = weapon.WeaponList;
-            int nextId = player.Weapon.Data.Id + 1;
-
-            if (nextId < list.Count)
-            {
-                Weapon item = list[nextId];
-                player.Weapon = item;
-                int uiTop = currentLevel.Height + 2;
-                string message = $@" 
-{item.Data.AsciiArt}
-
-You found a chest!
-Inside was a {player.Weapon.Data.Name}";
-           
-                WriteCenteredBlock(message, uiTop);
-
-            }
-            else
-            {
-                var xp = Random.Shared.Next(2, 11);
-                player.GainXp(xp);
-                int uiTop = currentLevel.Height + 2;
-                string message = $@"
-You found a chest!
-Inside was {xp} XP";
-
-                WriteCenteredBlock(message, uiTop);
-            }
-            currentLevel.chests[newX, newY] = false;
+            int uiTop = _currentLevel.Height + 2;
+            string message = $"You found the stairs to the next level!";
+            LayoutUtils.WriteCenteredBlock(message, uiTop);
             Console.ReadKey();
             ClearInputBuffer();
-            Console.Clear();
+            _levelFinished = true;
+            return true;
         }
 
-        private void HandleCombat(int newX, int newY)
+        else if (_currentLevel.chests[newX, newY])
         {
-            Console.Clear();
-            var enemiesForThisLevel = new EnemyInstance().EnemyList.Where(e => e.Level == currentLevel.EnemyLevel).ToList();
-            var enemy = enemiesForThisLevel[Random.Shared.Next(enemiesForThisLevel.Count)];
-            RenderCombatFrame(enemy, $"You encountered an {enemy.Name}!", ConsoleColor.Yellow);
+            HandleChest(newX, newY);
+            return true;
+        }
+
+        else if (_currentLevel.enemies[newX, newY])
+        {
+            HandleCombat(newX, newY);
+            return true;
+        }
+
+        else if (!_currentLevel.walls[newX, newY])
+        {
+            _playerX = newX;
+            _playerY = newY;
+            RevealAroundPlayer();
+            return true;
+        }
+
+        return false;
+    }
+
+    private static void ClearInputBuffer()
+    {
+        while (Console.KeyAvailable)
+        {
+            Console.ReadKey(true);
+        }
+    }
+
+    private void HandleChest(int newX, int newY)
+    {
+        Console.Clear();
+        var weapon = new Weapon();
+        var list = weapon.WeaponList;
+        int nextId = _player.Weapon.Data.Id + 1;
+
+        if (nextId < list.Count)
+        {
+            Weapon item = list[nextId];
+            _player.Weapon = item;
+            int uiTop = _currentLevel.Height + 2;
+            LayoutUtils.WriteCenteredBlock(UiComponetns.OpenWeaponChest(_player, item), uiTop);
+
+        }
+        else
+        {
+            var xp = Random.Shared.Next(2, 11);
+            _player.GainXp(xp);
+            int uiTop = _currentLevel.Height + 2;
+            LayoutUtils.WriteCenteredBlock(UiComponetns.OpenXpChest(xp), uiTop);
+        }
+        _currentLevel.chests[newX, newY] = false;
+        Console.ReadKey();
+        ClearInputBuffer();
+        Console.Clear();
+    }
+
+    private void HandleCombat(int newX, int newY)
+    {
+        Console.Clear();
+        var enemiesForThisLevel = new EnemyInstance().EnemyList.Where(e => e.Level == _currentLevel.EnemyLevel).ToList();
+        var enemy = enemiesForThisLevel[Random.Shared.Next(enemiesForThisLevel.Count)];
+        RenderCombatFrame(enemy, $"You encountered an {enemy.Name}!", ConsoleColor.Yellow);
+        Console.ReadKey();
+        ClearInputBuffer();
+
+        while (true)
+        {
+            var damage = _player.AttackTarget(enemy);
+            RenderCombatFrame(enemy, $"You attacked the {enemy.Name} for {Math.Max(damage - enemy.Defense, 0)} damage!", ConsoleColor.Green);
+            Thread.Sleep(_combatDelay);
             Console.ReadKey();
             ClearInputBuffer();
 
-            while (true)
+            if (enemy.IsDead)
             {
-                var damage = player.AttackTarget(enemy);
-                RenderCombatFrame(enemy, $"You attacked the {enemy.Name} for {Math.Max(damage - enemy.Defense, 0)} damage!", ConsoleColor.Green);
-                Thread.Sleep(combatDelay);
+                _player.GainXp(enemy.Level * 5);
+                RenderCombatFrame(enemy, $"You defeated the {enemy.Name}! You gained {enemy.Level * 5} XP!", ConsoleColor.Green);
                 Console.ReadKey();
                 ClearInputBuffer();
+                _currentLevel.enemies[newX, newY] = false;
+                Console.Clear();
+                break;
+            }
 
-                if (enemy.IsDead)
-                {
-                    player.GainXp(enemy.Level * 5);
-                    RenderCombatFrame(enemy, $"You defeated the {enemy.Name}! You gained {enemy.Level * 5} XP!", ConsoleColor.Green);
-                    Console.ReadKey();
-                    ClearInputBuffer();
-                    currentLevel.enemies[newX, newY] = false;
-                    Console.Clear();
-                    break;
-                }
+            var enemyDamage = enemy.AttackTarget(_player);
+            RenderCombatFrame(enemy, $"The {enemy.Name} attacked you for {Math.Max(enemyDamage - _player.Defense, 0)} damage!", ConsoleColor.Red);
+            Thread.Sleep(_combatDelay);
+            Console.ReadKey();
+            ClearInputBuffer();
 
-                var enemyDamage = enemy.AttackTarget(player);
-                RenderCombatFrame(enemy, $"The {enemy.Name} attacked you for {Math.Max(enemyDamage - player.Defense, 0)} damage!", ConsoleColor.Red);
-                Thread.Sleep(combatDelay);
+            if (_player.IsDead)
+            {
+                RenderCombatFrame(enemy, $"You were defeated by the {enemy.Name}!", ConsoleColor.Red);
                 Console.ReadKey();
                 ClearInputBuffer();
+                Console.Clear();
+                break;
+            }
+        }
+    }
 
-                if (player.IsDead)
+    private void RenderCombatFrame(EnemyInstance enemy, string actionText, ConsoleColor actionColor)
+    {
+        Console.Clear();
+
+        int top = 1;
+        top = LayoutUtils.WriteCenteredBlock(enemy.AsciiArt, top) + 1;
+        top = LayoutUtils.WriteCenteredBlock(UiComponetns.PlayerUi(_player), top) + 1;
+        top = LayoutUtils.WriteCenteredBlock(UiComponetns.EnemyUi(enemy), top) + 1;
+
+        LayoutUtils.WriteCenteredLine(actionText, top, actionColor);
+        Console.ResetColor();
+    }
+
+    private void RevealAroundPlayer()
+    {
+        for (int y = _playerY - _revealRadius; y <= _playerY + _revealRadius; y++)
+        {
+            for (int x = _playerX - _revealRadius; x <= _playerX + _revealRadius; x++)
+            {
+                if (x >= 0 && x < _currentLevel.Width && y >= 0 && y < _currentLevel.Height)
                 {
-                    RenderCombatFrame(enemy, $"You were defeated by the {enemy.Name}!", ConsoleColor.Red);
-                    Console.ReadKey();
-                    ClearInputBuffer();
-                    Console.Clear();
-                    break;
-                }
-            }
-        }
-
-        private void RenderCombatFrame(EnemyInstance enemy, string actionText, ConsoleColor actionColor)
-        {
-            Console.Clear();
-
-            int top = 1;
-            top = WriteCenteredBlock(enemy.AscciiArt, top) + 1;
-            top = WriteCenteredBlock(UiComponetns.PlayerUi(player), top) + 1;
-            top = WriteCenteredBlock(UiComponetns.EnemyUi(enemy), top) + 1;
-
-            WriteCenteredLine(actionText, top, actionColor);
-            Console.ResetColor();
-        }
-
-        private int WriteCenteredBlock(string block, int topY)
-        {
-            var lines = block.Replace("\r", string.Empty).Split('\n');
-            int start = 0;
-            int end = lines.Length - 1;
-
-            while (start <= end && string.IsNullOrWhiteSpace(lines[start]))
-            {
-                start++;
-            }
-
-            while (end >= start && string.IsNullOrWhiteSpace(lines[end]))
-            {
-                end--;
-            }
-
-            if (start > end)
-            {
-                return topY;
-            }
-
-            int consoleWidth = Math.Max(1, Console.WindowWidth);
-            int blockWidth = 0;
-            for (int i = start; i <= end; i++)
-            {
-                if (lines[i].Length > blockWidth)
-                {
-                    blockWidth = lines[i].Length;
-                }
-            }
-
-            int blockX = Math.Max(0, (consoleWidth - blockWidth) / 2);
-
-            int outputLineIndex = 0;
-            for (int i = start; i <= end; i++)
-            {
-                int y = topY + outputLineIndex;
-                if (y >= 0 && y < Console.WindowHeight)
-                {
-                    string line = lines[i];
-                    if (line.Length > consoleWidth)
-                    {
-                        line = line[..consoleWidth];
-                    }
-
-                    ClearConsoleLine(y);
-                    Console.SetCursorPosition(blockX, y);
-                    Console.Write(line);
-                }
-
-                outputLineIndex++;
-            }
-
-            return topY + outputLineIndex;
-        }
-
-        private static void WriteCenteredLine(string text, int y, ConsoleColor? color = null)
-        {
-            if (y < 0 || y >= Console.WindowHeight)
-            {
-                return;
-            }
-
-            int consoleWidth = Math.Max(1, Console.WindowWidth);
-            string safeText = text;
-            if (safeText.Length > consoleWidth)
-            {
-                safeText = safeText[..consoleWidth];
-            }
-
-            int x = Math.Max(0, (consoleWidth - safeText.Length) / 2);
-            var previousColor = Console.ForegroundColor;
-
-            if (color.HasValue)
-            {
-                Console.ForegroundColor = color.Value;
-            }
-
-            ClearConsoleLine(y);
-            Console.SetCursorPosition(x, y);
-            Console.Write(safeText);
-
-            if (color.HasValue)
-            {
-                Console.ForegroundColor = previousColor;
-            }
-        }
-
-        private static void ClearConsoleLine(int y)
-        {
-            if (y < 0 || y >= Console.WindowHeight)
-            {
-                return;
-            }
-
-            Console.SetCursorPosition(0, y);
-            Console.Write(new string(' ', Math.Max(1, Console.WindowWidth)));
-        }
-
-        private void RevealAroundPlayer()
-        {
-            for (int y = playerY - revealRadius; y <= playerY + revealRadius; y++)
-            {
-                for (int x = playerX - revealRadius; x <= playerX + revealRadius; x++)
-                {
-                    if (x >= 0 && x < currentLevel.Width && y >= 0 && y < currentLevel.Height)
-                    {
-                        revealed[x, y] = true;
-                    }
+                    _revealed[x, y] = true;
                 }
             }
         }

@@ -1,18 +1,16 @@
-﻿using System.Numerics;
+﻿namespace MazeOfMiniotaur.LevelData;
 
-namespace MazeOfMiniotaur.LevelData
+public class Levels
 {
-    public class Levels
-    {
-        public List<LevelSettings> LevelSettingsList => GenerateLevels();
+    public List<LevelSettings> LevelSettingsList => GenerateLevels();
 
-        private List<LevelSettings> GenerateLevels()
+    private List<LevelSettings> GenerateLevels()
+    {
+        var levels = new List<LevelSettings>
         {
-            var levels = new List<LevelSettings>
-            {
-                new LevelSettings {
-                    LevelName = "Entering the Maze",
-                    map = @"
+            new LevelSettings {
+                LevelName = "Entering the Maze",
+                map = @"
 #################
 #C #      M    ##
 #M#       #   ###
@@ -23,13 +21,13 @@ namespace MazeOfMiniotaur.LevelData
 ###M##   #      #
 #     # S #     #
 #################",
-                    EnemyLevel = 1,
-                    LevelIndex = 0
+                EnemyLevel = 1,
+                LevelIndex = 0
 
-                },
-                new LevelSettings {
-                    LevelName = "Hallway",
-                    map = @"
+            },
+            new LevelSettings {
+                LevelName = "Hallway",
+                map = @"
 ##################################
 #        M           M          ##
 #   #####################        #
@@ -40,12 +38,12 @@ namespace MazeOfMiniotaur.LevelData
 ######   M     ##############    #
 #T       #                       #
 ##################################",
-                    EnemyLevel = 2,
-                    LevelIndex = 1
-                    },
-                new LevelSettings {
-                    LevelName = "The Lair",
-                    map = @"
+                EnemyLevel = 2,
+                LevelIndex = 1
+                },
+            new LevelSettings {
+                LevelName = "The Lair",
+                map = @"
 ###################################################
 #S #   #        #  M  #  M      ##                #
 #M#       #   #   ##  #  #      #  # # #          #
@@ -56,22 +54,21 @@ namespace MazeOfMiniotaur.LevelData
 #   ####  ############### ############## ######## #
 #                                                 #
 ###################################################",
-                    EnemyLevel = 3,
-                    LevelIndex = 2
-                },
-                 new LevelSettings {
-                    LevelName = "The Hall of the Minotaur",
-                    map = @"
+                EnemyLevel = 3,
+                LevelIndex = 2
+            },
+             new LevelSettings {
+                LevelName = "The Hall of the Minotaur",
+                map = @"
 ###################################################
 ####    #    #   #   #C  #   #   #    #    #  #####
 # S                                            M T#
 ####    #C   #   #   #   #   #   #C   #    #  #####
 ###################################################",
-                    EnemyLevel = 4,
-                    LevelIndex = 3
-                }
-            };
-            return levels;
-        }
+                EnemyLevel = 4,
+                LevelIndex = 3
+            }
+        };
+        return levels;
     }
 }

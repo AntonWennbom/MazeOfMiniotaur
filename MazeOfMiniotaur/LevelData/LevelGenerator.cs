@@ -11,13 +11,10 @@ public class LevelGenerator
         return new Level(
             parsedLevel.Width,
             parsedLevel.Height,
-            parsedLevel.WallsArray,
             levelSettings.LevelName,
             levelSettings.EnemyLevel,
             parsedLevel.PlayerStart ?? new Vector2(1, 1),
-            parsedLevel.MonstersArray,
-            parsedLevel.ChestsArray,
-            parsedLevel.StairsArray,
+            parsedLevel.MapTileTypes,
             levelSettings.LevelIndex);
     }
 
@@ -54,63 +51,39 @@ public class LevelGenerator
         public List<Vector2> Chests { get; } = new();
         public Vector2? Stairs { get; set; }
         public Vector2? PlayerStart { get; set; }
-        public bool[,] WallsArray
+        public MapTileType[,] MapTileTypes
         {
             get
             {
-                if (Walls.Count == 0) return new bool[0, 0];
+                if (Walls.Count == 0) return new MapTileType[0, 0];
                 int width = (int)Walls.Max(w => w.X) + 1;
                 int height = (int)Walls.Max(w => w.Y) + 1;
-                var wallsArray = new bool[width, height];
+                var mapTileTypes = new MapTileType[width, height];
                 foreach (var wall in Walls)
                 {
-                    wallsArray[(int)wall.X, (int)wall.Y] = true;
+                    mapTileTypes[(int)wall.X, (int)wall.Y] = MapTileType.Wall;
                 }
-                return wallsArray;
-            }
-        }
-        public bool[,] MonstersArray
-        {
-            get
-            {
-                if (Monsters.Count == 0) return new bool[0, 0];
-                int width = (int)Walls.Max(w => w.X) + 1;
-                int height = (int)Walls.Max(w => w.Y) + 1;
-                var monstersArray = new bool[width, height];
                 foreach (var monster in Monsters)
                 {
-                    monstersArray[(int)monster.X, (int)monster.Y] = true;
+                    mapTileTypes[(int)monster.X, (int)monster.Y] = MapTileType.Enemy;
                 }
-                return monstersArray;
-            }
-        }
-        public bool[,] ChestsArray
-        {
-            get
-            {
-                if (Chests.Count == 0) return new bool[0, 0];
-                int width = (int)Walls.Max(w => w.X) + 1;
-                int height = (int)Walls.Max(w => w.Y) + 1;
-                var chestsArray = new bool[width, height];
                 foreach (var chest in Chests)
                 {
-                    chestsArray[(int)chest.X, (int)chest.Y] = true;
+                    mapTileTypes[(int)chest.X, (int)chest.Y] = MapTileType.Chest;
                 }
-                return chestsArray;
+                if (Stairs != null)
+                {
+                    mapTileTypes[(int)Stairs.Value.X, (int)Stairs.Value.Y] = MapTileType.Stairs;
+                }
+                if (PlayerStart != null)
+                {
+                    mapTileTypes[(int)PlayerStart.Value.X, (int)PlayerStart.Value.Y] = MapTileType.PlayerStart;
+                }
+
+                return mapTileTypes;
             }
         }
-        public bool[,] StairsArray
-        {
-            get
-            {
-                if (Stairs == null) return new bool[0, 0];
-                int width = (int)Walls.Max(w => w.X) + 1;
-                int height = (int)Walls.Max(w => w.Y) + 1;
-                var stairsArray = new bool[width, height];
-                stairsArray[(int)Stairs.Value.X, (int)Stairs.Value.Y] = true;
-                return stairsArray;
-            }
-        }
+       
         public int Height => Walls.Count > 0 ? (int)Walls.Max(w => w.Y) + 1 : 0;
         public int Width => Walls.Count > 0 ? (int)Walls.Max(w => w.X) + 1 : 0;
     }

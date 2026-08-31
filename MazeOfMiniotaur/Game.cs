@@ -24,9 +24,9 @@ internal class Game(Level level, Player player)
     private bool _hasMovementInput;
     private List<EnemyInstance> _enemiesForThisLevel => [.. new EnemyInstance().EnemyList.Where(e => e.Level == _currentLevel.EnemyLevel)];
 
-    internal void Start()   
+    internal void Start()
     {
-        if(_currentLevel.LevelIndex == 0)
+        if (_currentLevel.LevelIndex == 0)
         {
             Intro.ShowIntro();
         }
@@ -49,7 +49,7 @@ internal class Game(Level level, Player player)
 
         while (!_levelFinished)
         {
-            if(_player.IsDead)
+            if (_player.IsDead)
             {
                 break;
             }
@@ -194,30 +194,36 @@ internal class Game(Level level, Player player)
             Console.ForegroundColor = ConsoleColor.DarkGray;
             Console.Write("?");
         }
-        else if (_currentLevel.walls[x, y])
-        {
-            Console.ForegroundColor = ConsoleColor.Gray;
-            Console.Write("#");
-        }
-        else if (_currentLevel.enemies[x, y])
-        {
-            Console.ForegroundColor = ConsoleColor.Red;
-            Console.Write("M");
-        }
-        else if (_currentLevel.chests[x, y])
-        {
-            Console.ForegroundColor = ConsoleColor.Yellow;
-            Console.Write("C");
-        }
-        else if (_currentLevel.stairs[x, y])
-        {
-            Console.ForegroundColor = ConsoleColor.Cyan;
-            Console.Write("T");
-        }
         else
         {
-            Console.ForegroundColor = ConsoleColor.White;
-            Console.Write(".");
+            switch (_currentLevel.mapTileTypes[x, y])
+            {
+                case MapTileType.PlayerStart:
+                case MapTileType.Empty:
+                    Console.ForegroundColor = ConsoleColor.White;
+                    Console.Write(".");
+                    break;
+                case MapTileType.Wall:
+                    Console.ForegroundColor = ConsoleColor.Gray;
+                    Console.Write("#");
+                    break;
+                case MapTileType.Enemy:
+                    Console.ForegroundColor = ConsoleColor.Red;
+                    Console.Write("M");
+                    break;
+                case MapTileType.Chest:
+                    Console.ForegroundColor = ConsoleColor.Yellow;
+                    Console.Write("C");
+                    break;
+                case MapTileType.Stairs:
+                    Console.ForegroundColor = ConsoleColor.Cyan;
+                    Console.Write("T");
+                    break;
+                default:
+                    Console.ForegroundColor = ConsoleColor.White;
+                    Console.Write(".");
+                    break;
+            }
         }
     }
 
@@ -231,39 +237,38 @@ internal class Game(Level level, Player player)
             return false;
         }
 
-        if (_currentLevel.stairs[newX, newY])
+        switch (_currentLevel.mapTileTypes[newX, newY])
         {
-            Console.Clear();
-            int uiTop = _currentLevel.Height + 2;
-            string message = $"You found the stairs to the next level!";
-            LayoutUtils.WriteCenteredBlock(message, uiTop);
-            Console.ReadKey();
-            ClearInputBuffer();
-            _levelFinished = true;
-            return true;
-        }
+            case MapTileType.Wall:
+                return false;
 
-        else if (_currentLevel.chests[newX, newY])
-        {
-            HandleChest(newX, newY);
-            return true;
-        }
+            case MapTileType.Empty:
+            case MapTileType.PlayerStart:
+                _playerX = newX;
+                _playerY = newY;
+                RevealAroundPlayer();
+                return true;
 
-        else if (_currentLevel.enemies[newX, newY])
-        {
-            HandleCombat(newX, newY);
-            return true;
-        }
+            case MapTileType.Enemy:
+                HandleCombat(newX, newY);
+                return true;
 
-        else if (!_currentLevel.walls[newX, newY])
-        {
-            _playerX = newX;
-            _playerY = newY;
-            RevealAroundPlayer();
-            return true;
-        }
+            case MapTileType.Chest:
+                HandleChest(newX, newY);
+                return true;
 
-        return false;
+            case MapTileType.Stairs:
+                Console.Clear();
+                int uiTop = _currentLevel.Height + 2;
+                LayoutUtils.WriteCenteredBlock("You found the stairs to the next level!", uiTop);
+                Console.ReadKey();
+                ClearInputBuffer();
+                _levelFinished = true;
+                return true;
+
+            default:
+                return false;
+        }
     }
 
     private static void ClearInputBuffer()
@@ -298,7 +303,7 @@ internal class Game(Level level, Player player)
             int uiTop = _currentLevel.Height + 2;
             LayoutUtils.WriteCenteredBlock(UiComponetns.OpenXpChest(xp), uiTop);
         }
-        _currentLevel.chests[newX, newY] = false;
+        _currentLevel.mapTileTypes[newX, newY] = MapTileType.Empty;
         Thread.Sleep(_chestDelay);
         Console.ReadKey();
         ClearInputBuffer();
@@ -327,7 +332,7 @@ internal class Game(Level level, Player player)
                 RenderCombatFrame(enemy, $"You defeated the {enemy.Name}! You gained {enemy.Level * 5} XP!", ConsoleColor.Green);
                 Console.ReadKey();
                 ClearInputBuffer();
-                _currentLevel.enemies[newX, newY] = false;
+                _currentLevel.mapTileTypes[newX, newY] = MapTileType.Empty;
                 Console.Clear();
                 break;
             }

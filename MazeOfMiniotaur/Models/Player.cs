@@ -1,6 +1,6 @@
 ﻿namespace MazeOfMiniotaur.Models;
 
-public class Player : Entity
+public class Player : Character
 {
     public Player(string heroName)
     {
@@ -14,7 +14,6 @@ public class Player : Entity
         AttackDie = new Die(DieType.D4);
     }
 
-    public int Xp { get; set; } = 0;
     public int XpToNextLevel => Level * 20;
     public void SetAttackDie(DieType dieType)
     {
@@ -39,17 +38,18 @@ public class Player : Entity
         CurrentHp = MaxHp;
         Attack += Random.Shared.Next(1, 4);
         Defense += Random.Shared.Next(1, 3);
-        Console.WriteLine($"Level Up => {Level}");
+       
     }
 
-    public void GainXp(int xp)
+    public bool GainXp(int xp)
     {
-        Console.WriteLine($"You gained {xp} XP!");
         Xp += xp;
         if (Xp >= XpToNextLevel)
         {
             LevelUp();
             Xp = 0;
+            return true;
         }
+        return false;
     }
 }

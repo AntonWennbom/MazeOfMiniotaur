@@ -13,7 +13,7 @@ internal class Game(Level level, Player player)
     private readonly Player _player = player;
     private bool _levelFinished = false;
     private readonly int _chestDelay = 1000;
-    private readonly int _combatDelay = 300;
+    private readonly int _combatDelay = 500;
     private readonly int _explorationDelay = 16;
     private readonly int _moveCooldown = 120;
     private const int _mapStartY = 1;
@@ -22,7 +22,7 @@ internal class Game(Level level, Player player)
     private int _movementX;
     private int _movementY;
     private bool _hasMovementInput;
-    private List<EnemyInstance> _enemiesForThisLevel => [.. new EnemyInstance().EnemyList.Where(e => e.Level == _currentLevel.EnemyLevel)];
+    private List<EnemyInstance> EnemiesForThisLevel => [.. EnemyFactory.GetEnemiesForLevel(_currentLevel.EnemyLevel)];
 
     internal void Start()
     {
@@ -59,6 +59,7 @@ internal class Game(Level level, Player player)
                 Console.Clear();
                 Render();
                 RenderPlayerUI();
+                PrintInstructions();
                 needsFullRender = false;
             }
 
@@ -158,6 +159,7 @@ internal class Game(Level level, Player player)
             }
         }
 
+        PrintInstructions();
         Console.ResetColor();
     }
 
@@ -313,7 +315,7 @@ internal class Game(Level level, Player player)
     private void HandleCombat(int newX, int newY)
     {
         Console.Clear();
-        var enemy = _enemiesForThisLevel[Random.Shared.Next(_enemiesForThisLevel.Count)];
+        var enemy = EnemiesForThisLevel[Random.Shared.Next(EnemiesForThisLevel.Count)];
         RenderCombatFrame(enemy, $"You encountered an {enemy.Name}!", ConsoleColor.Yellow);
         Console.ReadKey();
         ClearInputBuffer();
@@ -328,9 +330,17 @@ internal class Game(Level level, Player player)
 
             if (enemy.IsDead)
             {
-                _player.GainXp(enemy.Level * 5);
-                RenderCombatFrame(enemy, $"You defeated the {enemy.Name}! You gained {enemy.Level * 5} XP!", ConsoleColor.Green);
+                var leveledUp = _player.GainXp(enemy.Xp);
+                RenderCombatFrame(enemy, $"You defeated the {enemy.Name}! You gained {enemy.Xp} XP!", ConsoleColor.Green);
+                Thread.Sleep(_combatDelay);
                 Console.ReadKey();
+                if (leveledUp)
+                {
+                    RenderCombatFrame(enemy, $"Level Up => {_player.Level}", ConsoleColor.Green);
+                    Console.Beep();
+                    Thread.Sleep(_combatDelay);
+                    Console.ReadKey();
+                }
                 ClearInputBuffer();
                 _currentLevel.mapTileTypes[newX, newY] = MapTileType.Empty;
                 Console.Clear();
@@ -364,6 +374,7 @@ internal class Game(Level level, Player player)
         top = LayoutUtils.WriteCenteredBlock(UiComponetns.EnemyUi(enemy), top) + 1;
 
         LayoutUtils.WriteCenteredLine(actionText, top, actionColor);
+        PrintInstructions();
         Console.ResetColor();
     }
 
@@ -379,5 +390,22 @@ internal class Game(Level level, Player player)
                 }
             }
         }
+    }
+
+    private static void PrintInstructions()
+    {
+        const int left = 4;
+        const int top = 0;
+
+        Console.ForegroundColor = ConsoleColor.DarkGray;
+
+        var lines = UiComponetns.Instructions.Split('\n', StringSplitOptions.RemoveEmptyEntries);
+        for (int i = 0; i < lines.Length; i++)
+        {
+            Console.SetCursorPosition(left, top + i);
+            Console.Write(lines[i].TrimEnd('\r'));
+        }
+
+        Console.ResetColor();
     }
 }

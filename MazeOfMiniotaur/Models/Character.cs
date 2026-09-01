@@ -1,9 +1,10 @@
 ﻿namespace MazeOfMiniotaur.Models;
 
-public abstract class Entity
+public abstract class Character
 {
     public string Name { get; set; } = "";
     public int Level { get; set; }
+    public int Xp { get; set; }
     public int MaxHp { get; set; }
     public int CurrentHp { get; set; }
     public int Attack { get; set; }
@@ -21,7 +22,7 @@ public abstract class Entity
         }
     }
 
-    virtual public int AttackTarget(Entity target)
+    virtual public int AttackTarget(Character target)
     {
         var damage = AttackDie.Roll() + Attack;
         target.TakeDamage(damage);

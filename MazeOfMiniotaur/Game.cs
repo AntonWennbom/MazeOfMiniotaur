@@ -316,14 +316,14 @@ internal class Game(Level level, Player player)
     {
         Console.Clear();
         var enemy = EnemiesForThisLevel[Random.Shared.Next(EnemiesForThisLevel.Count)];
-        RenderCombatFrame(enemy, $"You encountered an {enemy.Name}!", ConsoleColor.Yellow);
+        RenderCombatFrame(enemy, UiComponetns.EnemyEncountered(enemy), ConsoleColor.Yellow);
         Console.ReadKey();
         ClearInputBuffer();
 
         while (true)
         {
             var damage = _player.AttackTarget(enemy);
-            RenderCombatFrame(enemy, $"You attacked the {enemy.Name} for {Math.Max(damage - enemy.Defense, 0)} damage!", ConsoleColor.Green);
+            RenderCombatFrame(enemy,UiComponetns.AttackEnemy(enemy, damage), ConsoleColor.Green);
             Thread.Sleep(_combatDelay);
             Console.ReadKey();
             ClearInputBuffer();
@@ -331,12 +331,12 @@ internal class Game(Level level, Player player)
             if (enemy.IsDead)
             {
                 var leveledUp = _player.GainXp(enemy.Xp);
-                RenderCombatFrame(enemy, $"You defeated the {enemy.Name}! You gained {enemy.Xp} XP!", ConsoleColor.Green);
+                RenderCombatFrame(enemy, UiComponetns.EnemyDefeated(enemy), ConsoleColor.Green);
                 Thread.Sleep(_combatDelay);
                 Console.ReadKey();
                 if (leveledUp)
                 {
-                    RenderCombatFrame(enemy, $"Level Up => {_player.Level}", ConsoleColor.Green);
+                    RenderCombatFrame(enemy, UiComponetns.LevelUp(_player), ConsoleColor.Green);
                     Console.Beep();
                     Thread.Sleep(_combatDelay);
                     Console.ReadKey();
@@ -348,14 +348,14 @@ internal class Game(Level level, Player player)
             }
 
             var enemyDamage = enemy.AttackTarget(_player);
-            RenderCombatFrame(enemy, $"The {enemy.Name} attacked you for {Math.Max(enemyDamage - _player.Defense, 0)} damage!", ConsoleColor.Red);
+            RenderCombatFrame(enemy,UiComponetns.AttackPlayer(_player, enemy, enemyDamage), ConsoleColor.Red);
             Thread.Sleep(_combatDelay);
             Console.ReadKey();
             ClearInputBuffer();
 
             if (_player.IsDead)
             {
-                RenderCombatFrame(enemy, $"You were defeated by the {enemy.Name}!", ConsoleColor.Red);
+                RenderCombatFrame(enemy, UiComponetns.PlayerDied(enemy), ConsoleColor.Red);
                 Console.ReadKey();
                 ClearInputBuffer();
                 Console.Clear();

@@ -1,4 +1,5 @@
 ﻿using MazeOfMiniotaur.Models;
+using static System.Net.Mime.MediaTypeNames;
 
 namespace MazeOfMiniotaur;
 
@@ -17,8 +18,8 @@ public static class UiComponetns
                   |_|  |_|___|_|\_|\___/ |_/_/ \_\\___/|_|_\      
     ";
 
-    public const string Instructions = @"
-Controls explore:
+    //INSTRUCTIONS
+    public const string Instructions = @"Controls explore:
 - Use arrow keys to move
 
 Control Combat:
@@ -43,7 +44,8 @@ Map symbols:
  3. Exit";
 
     public const string DefaultName = "Theseus";
-    public const string StartNewGameScreen = @"Enter your hero's name: ";
+    public const string StartNewGameScreen = @"Press ENTER to play as Theseus
+or choose your own hero's name: ";
 
     public const string CreditsScreen = @"Credits: The Maze of the Minotaur © Bampbomp 2026
 Asccii Art is AI generated
@@ -54,36 +56,18 @@ Press any key to continue...";
 
     public const string GameOverScreen = @"You have died! The Minotaur will continue to plague the Labyrinth. Game Over.";
     public const string GameCompleted = @"The Minotaur has been defeated, the kingdom can now live in peace!";
-    public static string PlayerUi(Player player)
-    {
-        return $@"
-Name: {player.Name}
-Level: {player.Level}
 
-HP: {player.CurrentHp}/{player.MaxHp}
-Attack: {player.Attack}
-Defense: {player.Defense}
-Weapon: {player.Weapon.Data.Name}
-XP: { player.Xp}/{player.XpToNextLevel}";
-    }
 
-    public static string EnemyUi(EnemyInstance enemy)
-    {
-        return $@"
-Name: {enemy.Name}
-HP: {enemy.CurrentHp}/{enemy.MaxHp}";
-    }
+    //ENEMY ASCII ART
 
-    public const string EnemyRatAsciiArt = @"
-  ()---()
+    public const string EnemyRatAsciiArt = @"  ()---()
   ( . . )
    \___/
   /| O |\
  / |___| \
 (_/     \_)";
 
-    public const string EnemyBatAsciiArt = @"            
- /\                 /\
+    public const string EnemyBatAsciiArt = @" /\                 /\
 / \'._   (\_/)   _.'/ \
 |.''._'--(o.o)--'_.''.|
  \_ / `;=/ "" \=;` \ _/
@@ -91,11 +75,10 @@ HP: {enemy.CurrentHp}/{enemy.MaxHp}";
         \(_|_)/
         ";
 
-    public const string EnemyViperAsciiArt = @"
-      /^\/^\
-    _|__|  O|
+    public const string EnemyViperAsciiArt = @"         /^\/^\
+       _|__|  O|
 \/     /~   \_/ \
- \____|__________/\
+ \____|_________/\
        \_______   \
                `\  \
                  |  |
@@ -168,6 +151,8 @@ HP: {enemy.CurrentHp}/{enemy.MaxHp}";
   (            )
  (              )
 (                )";
+
+    //INTRO STRINGS
     public static readonly string[] IntroStrings =
         {
             "Now you stand at the entrance of the Minotaur's maze.",
@@ -184,6 +169,8 @@ HP: {enemy.CurrentHp}/{enemy.MaxHp}";
 
     public const string PressEnterToContinue = "Press Enter to continue...";
 
+    //CHEST STRINGS
+
     public static string OpenWeaponChest(Player player, Weapon item) { return $@" 
 {item.Data.AsciiArt}
 
@@ -194,5 +181,32 @@ Inside was a {player.Weapon.Data.Name}"; }
 You found a chest!
 Inside was {xp} XP"; }
 
-    //public const string EnemyEncountered() = "You have encountered an enemy!";
+    //COMBAT STRINGS
+
+    public static string PlayerUi(Player player)
+    {
+        return $@"
+Name: {player.Name}
+Level: {player.Level}
+
+HP: {player.CurrentHp}/{player.MaxHp}
+Attack: {player.Attack}
+Defense: {player.Defense}
+Weapon: {player.Weapon.Data.Name}
+XP: {player.Xp}/{player.XpToNextLevel}";
+    }
+
+    public static string EnemyUi(EnemyInstance enemy)
+    {
+        return $@"
+Name: {enemy.Name}
+HP: {enemy.CurrentHp}/{enemy.MaxHp}";
+    }
+
+    public static string LevelUp(Player player) => $"Level Up => {player.Level}";
+    public static string EnemyEncountered(EnemyInstance enemy) => $"You encountered an {enemy.Name}!";
+    public static string AttackEnemy(EnemyInstance enemy, int damage) => $"You attacked the {enemy.Name} for {Math.Max(damage - enemy.Defense, 0)} damage!";
+    public static string EnemyDefeated(EnemyInstance enemy) => $"You defeated the {enemy.Name}! You gained {enemy.Xp} XP!";
+    public static string AttackPlayer(Player player, EnemyInstance enemy, int damage) => $"The {enemy.Name} attacked you for {Math.Max(damage - player.Defense, 0)} damage!";
+    public static string PlayerDied(EnemyInstance enemy) => $"You were defeated by the {enemy.Name}!";
 }

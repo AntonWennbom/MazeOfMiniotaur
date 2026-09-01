@@ -1,4 +1,4 @@
-#Maze of the Minotaur
+Maze of the Minotaur
 
 Small console c# game.
 
